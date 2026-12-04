@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CalTracker</title>
+<meta name="theme-color" content="#24654f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="CalTracker">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<style>
+* { box-sizing: border-box; }
+body { font-family: system-ui, sans-serif; margin: 0; background: #f4f6f5; color: #202b29; line-height: 1.5; }
+main { max-width: 680px; margin: auto; padding: 20px 14px 40px; }
+h1 { margin: 0; font-size: 32px; } h2 { font-size: 18px; margin: 0 0 12px; }
+.subtitle, small { color: #586762; } .subtitle { margin: 0 0 20px; }
+section { background: white; border: 1px solid #dce4e0; border-radius: 14px; padding: 17px; margin: 14px 0; }
+label { display: block; font-weight: 600; margin: 10px 0 5px; }
+input, button, select { font: inherit; border: 1px solid #b8c6c0; border-radius: 8px; padding: 10px; min-height: 44px; }
+input, select { width: 100%; background: white; color: inherit; } button { cursor: pointer; color: #203c33; background: #fff; }
+button:hover { background: #e9f3ef; } button[aria-pressed="true"] { background: #d9eee5; border: 2px solid #247252; }
+.primary { width: 100%; background: #24654f; color: white; border: none; margin-top: 14px; font-weight: 600; }
+.primary:hover { background: #194d3b; } .foods { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.foods button { text-align: left; } .food-detail { display: block; font-size: 12px; color: #52635c; }
+.total { font-size: clamp(30px, 8vw, 44px); font-weight: 750; margin: 4px 0; overflow-wrap: anywhere; }
+.low { color: #976600; } .high { color: #c02d36; } .normal { color: #24654f; }
+.row { display: flex; align-items: center; gap: 8px; justify-content: space-between; flex-wrap: wrap; }
+.row > input { flex: 1; min-width: 130px; } .message { min-height: 1.5em; color: #a43a30; margin: 8px 0 0; }
+.entry { padding: 10px 0; border-bottom: 1px solid #e5eae7; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.entry div { overflow-wrap: anywhere; } .entry button { min-height: 36px; padding: 5px 10px; flex-shrink: 0; }
+.history { width: 100%; border-collapse: collapse; font-size: 14px; } .history th, .history td { text-align: left; padding: 9px 5px; border-bottom: 1px solid #e5eae7; } .history th { color: #586762; } .history td:last-child { text-align: right; } .history button { min-height: 36px; padding: 5px 8px; }
+.warning { color: #a43a30; } details { margin-top: 14px; } summary { cursor: pointer; } .hint { margin: 8px 0; font-size: 13px; color: #586762; }
+
+[hidden] { display: none !important; }
+.panel { background:#f3f7f5; border-radius:10px; padding:12px; margin:12px 0; }
+.metrics { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:12px 0; }
+.metric { background:#f3f7f5; border-radius:10px; padding:10px; overflow-wrap:anywhere; }
+.metric strong { display:block; font-size:clamp(17px,4vw,25px); }
+.scroll { overflow-x:auto; } .weektable { min-width: 460px; } .weektable td:last-child { text-align:left; }
+.bar { height:7px; border-radius:9px; background:#e4eae7; overflow:hidden; margin-top:5px; } .bar span { display:block; height:100%; background:#39866a; } .bar span.high { background:#c02d36; }
+.category-label { margin:12px 0 5px; font-size:13px; color:#52635c; } .actions { display:flex; gap:8px; flex-wrap:wrap; }
+@media(max-width:400px){ section{padding:12px;} .foods{gap:6px;} .foods button{padding:8px;} }
+
+body { padding-bottom: env(safe-area-inset-bottom, 0px); }
+#appPanel { margin: 0 0 14px; padding:12px; }
+#appPanel p { margin: 6px 0; }
+#installButton { margin-top: 8px; }
+button:disabled { opacity:.5; cursor:default; }
+</style>
+</head>
+<body>
+<main>
+<h1>CalTracker</h1>
+<p class="subtitle">บันทึกแคลอรี่รายวันและรายสัปดาห์ · v0.3.0 · Mobile & PWA</p>
+<section id="appPanel" aria-label="การติดตั้งและสถานะออฟไลน์">
+  <div class="row"><strong>CalTracker Mobile</strong><small id="connectionStatus" role="status"></small></div>
+  <p class="hint" id="offlineStatus" role="status">กำลังตรวจสอบการรองรับออฟไลน์…</p>
+  <button id="installButton" type="button" class="primary" hidden>ติดตั้ง CalTracker</button>
+  <details id="installHelp"><summary>วิธีเพิ่มแอปลงหน้าจอมือถือ</summary>
+    <p class="hint">iPhone / iPad: เปิดผ่าน Safari → แชร์ → เพิ่มไปยังหน้าจอโฮม → เปิดเป็นเว็บแอป (ถ้ามี) → เพิ่ม</p>
+    <p class="hint">Android: เปิดผ่าน Chrome → เมนู ⋮ → ติดตั้งแอป หรือเพิ่มลงในหน้าจอหลัก</p>
+    <p class="hint">ต้องเปิดจากเว็บไซต์ HTTPS ก่อน และรอข้อความพร้อมใช้งานออฟไลน์ ประวัติอาหารเก็บเฉพาะเครื่องนี้ หากย้ายจากไฟล์เก่า ให้สำรองและนำเข้า JSON</p>
+  </details>
+</section>
+<p id="storageNotice" class="warning" role="alert" hidden></p>
+<section>
+  <label for="day">วันที่บันทึก</label>
+  <div class="row"><input id="day" type="date"><button id="todayButton" type="button">วันนี้</button></div>
+  <p id="thaiDay" class="hint"></p>
+  <label for="activity">กิจกรรมของวันที่เลือก</label>
+  <select id="activity"><option value="">ยังไม่ได้เลือกกิจกรรม</option><option value="sedentary">นั่งเป็นส่วนใหญ่ · 2,470 kcal</option><option value="general">เดินและทำงานทั่วไป · 2,850 kcal</option><option value="moderate">ออกกำลังกายปานกลาง · 3,200 kcal</option></select>
+  <p id="activityInfo" class="hint"></p>
+  <div id="result" class="total" aria-live="polite">0 kcal</div>
+  <div id="status" aria-live="polite"></div>
+  <p class="hint">สีเหลืองเมื่อยอดที่บันทึกต่ำกว่า 1,500 kcal; สีแดงเมื่อเกินพลังงานที่ใช้ตามกิจกรรม (หากยังไม่เลือก ใช้เกณฑ์เดิม 2,500 เพื่อแสดงสีเท่านั้น) ค่ากิจกรรมเป็นตัวเลขที่ผู้ใช้กำหนด ไม่ใช่ค่าที่วัดได้จริงหรือคำแนะนำให้ลดน้ำหนัก</p>
+</section>
+<section>
+  <h2>เพิ่มอาหาร</h2>
+  <div id="categoryButtons" class="foods"></div>
+  <div id="categoryPanel" class="panel" hidden>
+    <div id="categoryTitle" class="category-label"></div>
+    <div id="foodButtons" class="foods"></div>
+    <div id="noodlePanel" hidden>
+      <label for="noodleType">เลือกชนิดเส้น</label>
+      <select id="noodleType"><option value="small">เส้นเล็ก</option><option value="wide">เส้นใหญ่</option><option value="instant">เส้นมาม่า</option></select>
+      <p class="hint">สูตรประมาณต่อชาม: เนื้อ+ลูกชิ้น+น้ำซุปข้น 150 kcal (สมมติ) + เส้นตามชนิดที่เลือก สามารถแก้ไขค่าได้ตามปริมาณจริง</p>
+    </div>
+  </div>
+  <p id="selectedFood" class="hint">ยังไม่ได้เลือกอาหาร</p>
+  <details id="customDetails"><summary>อาหารอื่น ๆ (กรอกแคลอรี่เอง)</summary>
+    <label for="customName">ชื่ออาหาร</label><input id="customName" placeholder="เช่น อกไก่ทอด" maxlength="100">
+    <label for="customCalories">แคลอรี่ต่อหน่วย (kcal)</label><input id="customCalories" type="number" min="0" step="any" placeholder="เช่น 150">
+    <button id="customButton" type="button" style="margin-top:8px">เลือกอาหารนี้</button>
+  </details>
+  <label for="amount">จำนวน <span id="unit"></span></label>
+  <input id="amount" type="number" value="1" min="0.01" step="any" inputmode="decimal">
+  <label for="portionCalories">พลังงานต่อหน่วย (kcal) — แก้ไขได้</label>
+  <input id="portionCalories" type="number" min="0" step="any" inputmode="decimal" placeholder="เลือกอาหารก่อน">
+  <p id="preview" class="hint"></p>
+  <button class="primary" id="addButton" type="button">เพิ่มแคลอรี่</button>
+  <p id="message" class="message" role="status"></p>
+  <p class="hint">ค่าอ้างอิงตามขนาดและสูตรที่ระบุ ไม่ใช่ผลตรวจอาหารที่กินจริง หากต่างจากนี้ให้ใช้เมนูอาหารอื่น ๆ เพื่อกรอกค่าตามฉลากหรือปริมาณจริง</p>
+  <details><summary>แหล่งอ้างอิงพลังงานและสมมติฐาน</summary>
+    <ul class="hint">
+      <li>ก๋วยเตี๋ยวเนื้อน้ำข้น: ยังไม่มีค่าตรวจวัดตรงสูตรที่ใช้ จึงประมาณเนื้อ ลูกชิ้นและน้ำซุป 150 kcal/ชาม (สมมติ) + เส้นเล็กหรือเส้นใหญ่สุก 150 กรัม × 108 kcal/100 กรัม = 312 kcal; เส้นมาม่าแห้ง 50 กรัม × 440 kcal/100 กรัม = 370 kcal รวมส่วนประกอบอื่นแล้ว โดยใช้ข้อมูล <a href="https://fdc.nal.usda.gov/food-details/168914/nutrients">USDA เส้นข้าวสุก</a> และ <a href="https://fdc.nal.usda.gov/food-details/171177/nutrients">USDA ราเมงแห้งทั่วไป</a> เป็นตัวแทน ไม่ใช่ค่าที่ตรวจวัดเฉพาะเส้นแต่ละชนิดหรือร้านอาหาร เส้นใหญ่ที่คลุกน้ำมันอาจสูงกว่านี้</li>
+      <li>ไข่ดาว: 112 kcal/ฟอง (ปัดจาก 112.39) ตาม <a href="https://nutrition2.anamai.moph.go.th/web-upload/6x22caac0452648c8dd1f534819ba2f16c/202012/m_news/9419/194519/file_download/a7030e407e74664054ab01f09ced363c.pdf#page=17">กรมอนามัย คู่มือเมนูไข่</a> สูตรทอดด้วยน้ำมัน ปริมาณน้ำมันที่ติดไข่จริงอาจต่างกัน</li>
+      <li>ก๋วยเตี๋ยวเนื้อ (ข้อมูลอ้างอิงเดิม ไม่ใช่สูตรน้ำข้น): <a href="https://nutrition2.anamai.moph.go.th/web-upload/6x22caac0452648c8dd1f534819ba2f16c/m_document/32006/14552/file_download/b1e88d991fb8a07533dfcbe1467774a6.pdf#page=8" target="_blank" rel="noopener noreferrer">กรมอนามัย โครงการปริมาณสารอาหารในอาหารจานเดียว หน้า 8</a> — เส้นเล็กน้ำลูกชิ้นเนื้อสด 245 kcal/377 กรัม</li>
+      <li>ข้าวสวย: <a href="https://www.siphhospital.com/th/news/article/share/food-exchange-for-diabetes" target="_blank" rel="noopener noreferrer">โรงพยาบาลศิริราช ปิยมหาราชการุณย์</a> — 80 kcal/ทัพพีมาตรฐาน</li>
+      <li>ไข่เจียว: <a href="https://hed.hss.moph.go.th/wp-content/uploads/2024/05/คู่มือการดูแลสุขภาพตามหลัก-3อ.2ส.-สำหรับแกนนำสุขภาพ.pdf#page=21" target="_blank" rel="noopener noreferrer">กรมสนับสนุนบริการสุขภาพ คู่มือ 3อ.2ส. หน้า 17</a> — 253 kcal/ไข่ 1 ฟอง สูตรใช้น้ำมัน 4 ช้อนชา ไม่รวมข้าว</li>
+      <li>มาม่า: <a href="https://ppe-shopping.lotuss.com/th/product/mama-minced-pork-flavour-instant-noodles-60g-x-10pcs-56995" target="_blank" rel="noopener noreferrer">ข้อมูลฉลากสินค้าบน Lotus’s</a> — รสหมูสับ 60 กรัม 280 kcal/ซอง</li>
+      <li>ไข่ต้ม: <a href="https://www.ars.usda.gov/ARSUserFiles/oc/np/NutritiveValueofFoods/NutritiveValueofFoods.pdf#page=28" target="_blank" rel="noopener noreferrer">USDA Nutritive Value of Foods ตาราง 9 รายการ 146</a> — 78 kcal/50 กรัม</li>
+      <li>ไก่สับสุก: <a href="https://www.ars.usda.gov/ARSUserFiles/80400535/Data/SR/SR28/reports/sr28fg05.pdf#page=494" target="_blank" rel="noopener noreferrer">USDA SR28 NDB 05333</a> — ไก่สับทำสุกในกระทะ 189 kcal/100 กรัม; สมมุติ 1 ทัพพี = 60 กรัม จึงได้ 113.4 kcal ปัดเป็น 113 kcal (น้ำหนักต่อทัพพีไม่ได้มาจาก USDA)</li>
+    </ul>
+    <p class="hint">ประวัติเดิมยังคงใช้ค่าที่บันทึกตอนเพิ่มอาหาร ไม่ปรับย้อนหลังอัตโนมัติ</p>
+  </details>
+</section>
+<section>
+  <div class="row"><h2>รายการอาหารของวันที่เลือก</h2><button id="resetButton" type="button">ล้างรายการวันที่เลือก</button></div>
+  <div id="entries"></div>
+</section>
+<section>
+  <h2>สรุปรายสัปดาห์</h2>
+  <div class="row"><button id="prevWeek" type="button">← สัปดาห์ก่อน</button><button id="nextWeek" type="button">สัปดาห์ถัดไป →</button></div>
+  <p id="weekRange" class="hint"></p>
+  <div class="metrics">
+    <div class="metric"><small>พลังงานที่บันทึกทั้งหมด</small><strong id="weekIntake">—</strong><small id="weekCount"></small></div>
+    <div class="metric"><small>เฉลี่ยต่อวันที่มีอาหาร</small><strong id="weekAverage">—</strong></div>
+    <div class="metric"><small>พลังงานที่ใช้ตามกิจกรรม</small><strong id="weekBurn">—</strong><small id="weekActivityCount"></small></div>
+    <div class="metric"><small>ส่วนต่าง (กิน − ใช้)</small><strong id="weekBalance">—</strong><small id="weekPaired"></small></div>
+  </div>
+  <div class="scroll"><table class="history weektable"><thead><tr><th>วัน / วันที่</th><th>กิน (kcal)</th><th>ใช้ (kcal)</th><th>ส่วนต่าง</th><th>ดู</th></tr></thead><tbody id="weekRows"></tbody></table></div>
+  <p class="hint">สัปดาห์จันทร์–อาทิตย์ · ส่วนต่างรวมเฉพาะวันที่มีทั้งอาหารและกิจกรรม ไม่ถือว่าวันที่ไม่บันทึกอาหารคือกิน 0 · ยอดระหว่างวันอาจยังไม่ครบ</p>
+  <details><summary>พลังงานอ้างอิงกรณีทำกิจกรรมเดิมครบ 7 วัน</summary><table class="history"><thead><tr><th>กิจกรรม</th><th>kcal/วัน</th><th>kcal/สัปดาห์</th></tr></thead><tbody><tr><td>นั่งเป็นส่วนใหญ่</td><td>2,470</td><td>17,290</td></tr><tr><td>เดินและทำงานทั่วไป</td><td>2,850</td><td>19,950</td></tr><tr><td>ออกกำลังกายปานกลาง</td><td>3,200</td><td>22,400</td></tr></tbody></table></details>
+</section>
+<section>
+  <h2>ประวัติรายวัน</h2>
+  <table class="history"><thead><tr><th>วันที่</th><th>พลังงาน</th><th>เทียบเกณฑ์</th><th>ดู</th></tr></thead><tbody id="history"></tbody></table>
+  <p id="emptyHistory" class="hint">ยังไม่มีประวัติ</p>
+  <div class="actions"><button id="exportButton" type="button">สำรองข้อมูล JSON</button><button id="importButton" type="button">นำเข้าข้อมูล JSON</button><input id="importFile" type="file" accept=".json,application/json" hidden></div><p id="backupMessage" class="hint" role="status"></p>
+  <p class="hint">บันทึกอัตโนมัติในเบราว์เซอร์นี้ ไม่ซิงก์ข้ามเครื่อง และอาจหายหากล้างข้อมูลเว็บไซต์</p>
+</section>
+</main>
+<script>
+// 1. ข้อมูลอาหารและตัวแปรที่ใช้ร่วมกัน
+const foods = [
+    { category:'rice', name:'ข้าวสวย', calories:80, unit:'ทัพพี', note:'ทัพพีมาตรฐาน' },
+    { category:'egg', name:'ไข่ต้ม', calories:78, unit:'ฟอง', note:'ไข่ใหญ่ 50 กรัม' },
+    { category:'egg', name:'ไข่เจียว', calories:253, unit:'ฟอง', note:'ไข่ 1 ฟอง น้ำมัน 4 ช้อนชา ไม่รวมข้าว' },
+    { category:'egg', name:'ไข่ดาว', calories:112, unit:'ฟอง', note:'กรมอนามัย สูตรทอดน้ำมัน 112.39 kcal' },
+    { category:'instant', name:'มาม่า รสหมูสับ', calories:280, unit:'ซอง', note:'60 กรัม รวมเครื่องปรุงตามฉลาก' },
+    { category:'meat', name:'ไก่สับสุก', calories:113, unit:'ทัพพี', note:'สมมติ 60 กรัม/ทัพพี จาก 189 kcal/100 กรัม' }
+];
+const categories = [{id:'noodle',name:'ก๋วยเตี๋ยว',detail:'เลือกเมนูและชนิดเส้น'},{id:'egg',name:'ไข่',detail:'ต้ม / เจียว / ดาว'},{id:'rice',name:'ข้าว',detail:'ข้าวสวย'},{id:'meat',name:'เนื้อสัตว์',detail:'ไก่สับสุก'},{id:'instant',name:'บะหมี่กึ่งสำเร็จรูป',detail:'มาม่าแบบซอง'}];
+const activities = {sedentary:{name:'นั่งเป็นส่วนใหญ่',calories:2470},general:{name:'เดินและทำงานทั่วไป',calories:2850},moderate:{name:'ออกกำลังกายปานกลาง',calories:3200}};
+let activityRecords = {};
+const activityKey = 'caltracker-activity-v1';
+const activityFor = date => Object.hasOwn(activities,activityRecords[date]) ? activities[activityRecords[date]] : null;
+const storageKey = 'caltracker-v1';
+let selectedFood = null;
+let records = {};
+const $ = id => document.getElementById(id);
+
+// 2. วันที่ตามเวลาในเครื่อง และการแสดงปี พ.ศ.
+function today() {
+    const d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+function thaiDate(date) {
+    const [y, m, d] = date.split('-');
+    return d + '/' + m + '/' + (Number(y) + 543);
+}
+let currentDay = today();
+$('day').value = currentDay;
+$('day').max = currentDay;
+
+// 3. บันทึกและอ่านประวัติจาก Local Storage
+function storageWarning() {
+    $('storageNotice').hidden = false;
+    $('storageNotice').textContent = 'ไม่สามารถอ่านหรือบันทึกข้อมูลในเบราว์เซอร์ได้ตามปกติ ข้อมูลอาจหายเมื่อปิดหรือรีเฟรชเว็บ';
+}
+try {
+    const raw = localStorage.getItem(storageKey);
+    if (raw) {
+        const loaded = JSON.parse(raw);
+        if (loaded && typeof loaded === 'object' && !Array.isArray(loaded)) {
+            for (const [date, items] of Object.entries(loaded)) {
+                if (/^\d{4}-\d{2}-\d{2}$/.test(date) && Array.isArray(items)) {
+                    records[date] = items.filter(item => item && typeof item.name === 'string' && typeof item.unit === 'string' && Number.isFinite(item.calories) && item.calories >= 0 && Number.isFinite(item.amount) && item.amount > 0 && Number.isFinite(item.total) && item.total >= 0);
+                }
+            }
+        }
+    }
+    localStorage.setItem(storageKey, JSON.stringify(records));
+} catch (error) { storageWarning(); }
+try {
+    const loaded = JSON.parse(localStorage.getItem(activityKey) || '{}');
+    for (const [date, value] of Object.entries(loaded || {})) if (/^\d{4}-\d{2}-\d{2}$/.test(date) && Object.hasOwn(activities,value)) activityRecords[date] = value;
+} catch (error) { storageWarning(); }
+function save() {
+    try { localStorage.setItem(storageKey, JSON.stringify(records)); localStorage.setItem(activityKey, JSON.stringify(activityRecords)); }
+    catch (error) { storageWarning(); }
+}
+
+// 4. เลือกอาหาร รับจำนวน และสะสมแคลอรี่
+function makeButton(food, onClick) {
+    const button = document.createElement('button'); button.type='button'; button.textContent=food.name; button.setAttribute('aria-pressed','false');
+    const detail=document.createElement('span'); detail.className='food-detail'; detail.textContent=food.detail || (food.calories+' kcal / '+food.unit); button.append(detail);
+    button.addEventListener('click',onClick); return button;
+}
+function clearSelection(){
+    selectedFood=null; $('selectedFood').textContent='ยังไม่ได้เลือกอาหาร'; $('unit').textContent=''; $('portionCalories').value=''; $('message').textContent=''; updatePreview();
+}
+function selectCategory(id){
+    clearSelection(); $('categoryPanel').hidden=false; $('noodlePanel').hidden=true; $('foodButtons').replaceChildren();
+    $('categoryTitle').textContent='เลือกเมนู · '+categories.find(c=>c.id===id).name;
+    [...$('categoryButtons').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(categories[i].id===id)));
+    if(id==='noodle'){
+        const button=makeButton({name:'ก๋วยเตี๋ยวเนื้อน้ำข้น',detail:'เลือกชนิดเส้น'},()=>{$('noodlePanel').hidden=false; updateNoodle();}); $('foodButtons').append(button);
+    }else{
+        foods.filter(f=>f.category===id).forEach((food,i)=>$('foodButtons').append(makeButton(food,()=>selectFood(food,i))));
+    }
+}
+categories.forEach(c=>$('categoryButtons').append(makeButton(c,()=>selectCategory(c.id))));
+function updateNoodle(){
+    const type=$('noodleType').value;
+    const names={small:'เส้นเล็ก',wide:'เส้นใหญ่',instant:'เส้นมาม่า'};
+    selectFood({name:'ก๋วยเตี๋ยวเนื้อน้ำข้น · '+names[type],calories:type==='instant'?370:312,unit:'ชาม',note:'ค่าประมาณตามส่วนประกอบ สามารถแก้ไขได้'},0);
+}
+$('noodleType').addEventListener('change',updateNoodle);
+function selectFood(food,index=-1){
+    selectedFood=food;
+    $('selectedFood').textContent='เลือก: '+food.name+' · '+food.calories+' kcal / '+food.unit+(food.note?' · '+food.note:'');
+    $('unit').textContent='('+food.unit+')'; $('message').textContent=''; $('portionCalories').value=food.calories;
+    [...$('foodButtons').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index))); updatePreview();
+}
+function updatePreview(){
+    const amount=$('amount').valueAsNumber, cal=$('portionCalories').valueAsNumber;
+    $('preview').textContent=selectedFood && Number.isFinite(amount) && amount>0 && Number.isFinite(cal) && cal>=0 ? 'รายการนี้: '+format(amount*cal)+' kcal' : '';
+}
+$('amount').addEventListener('input',updatePreview); $('portionCalories').addEventListener('input',updatePreview);
+$('customButton').addEventListener('click', () => {
+    const name = $('customName').value.trim();
+    const calories = $('customCalories').valueAsNumber;
+    if (!name || !Number.isFinite(calories) || calories < 0) {
+        $('message').textContent = 'กรอกชื่ออาหารและแคลอรี่ต่อหน่วยที่ไม่ติดลบ';
+        return;
+    }
+    $('categoryPanel').hidden=true; [...$('categoryButtons').children].forEach(b=>b.setAttribute('aria-pressed','false')); selectFood({name, calories, unit: 'หน่วย'});
+    $('customDetails').open = false;
+});
+function calculate() {
+    if (!selectedFood) { $('message').textContent = 'กรุณาเลือกอาหารก่อน'; return; }
+    const amount = $('amount').valueAsNumber;
+    if (!Number.isFinite(amount) || amount <= 0) { $('message').textContent = 'กรุณากรอกจำนวนที่มากกว่า 0'; return; }
+    const calories = $('portionCalories').valueAsNumber;
+    if (!Number.isFinite(calories) || calories < 0) { $('message').textContent='กรุณากรอกพลังงานต่อหน่วยที่ไม่ติดลบ'; return; }
+    const total = calories * amount;
+    if (!Number.isFinite(total) || !Number.isFinite(total + dayTotal(currentDay))) { $('message').textContent = 'จำนวนสูงเกินกว่าจะคำนวณได้'; return; }
+    if (!records[currentDay]) records[currentDay] = [];
+    records[currentDay].push({...selectedFood, calories, amount, total});
+    save();
+    render();
+    $('message').textContent = '';
+    $('amount').value = '1'; updatePreview();
+}
+$('addButton').addEventListener('click', calculate);
+
+// 5. ตรวจสอบเงื่อนไขและสี
+function dayTotal(day) {
+    return (records[day] || []).reduce((sum, item) => sum + item.total, 0);
+}
+function format(n) { return n.toLocaleString('en-US', {maximumFractionDigits: 2}); }
+function getStatus(total, date) {
+    const limit=activityFor(date)?.calories ?? 2500;
+    if (total > limit) return {color:'high',text:'เกินเกณฑ์ '+format(total-limit)+' kcal',short:'+'+format(total-limit)};
+    if (total < 1500) return {color:'low',text:'ยอดที่บันทึกต่ำกว่า 1,500 อยู่ '+format(1500-total)+' kcal',short:'ต่ำกว่า '+format(1500-total)};
+    return {color:'normal',text:'อยู่ในช่วงเกณฑ์ที่ตั้งไว้',short:'ในช่วง'};
+}
+function dateAdd(day,n){ const d=new Date(day+'T12:00:00'); d.setDate(d.getDate()+n); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function weekStart(day){ const d=new Date(day+'T12:00:00'); return dateAdd(day,-((d.getDay()+6)%7)); }
+let weekDay=currentDay;
+const dayNames=['จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์','อาทิตย์'];
+const signed=n=>(n>0?'+':n<0?'−':'')+format(Math.abs(n));
+const hasFood=d=>Boolean(records[d]?.length);
+function renderWeek(){
+    const start=weekStart(weekDay), end=dateAdd(start,6); $('weekRange').textContent=thaiDate(start)+' – '+thaiDate(end);
+    $('nextWeek').disabled=dateAdd(start,7)>today();
+    let intake=0,burn=0,days=0,activityDays=0,paired=0,balance=0; $('weekRows').replaceChildren();
+    for(let i=0;i<7;i++){
+        const day=dateAdd(start,i), food=hasFood(day), activity=activityFor(day), total=dayTotal(day), future=day>today();
+        if(!future){if(food){intake+=total;days++;} if(activity){burn+=activity.calories;activityDays++;} if(food&&activity){balance+=total-activity.calories;paired++;}}
+        const tr=document.createElement('tr');
+        const vals=[dayNames[i]+' '+thaiDate(day).slice(0,5),food&&!future?format(total):'—',activity&&!future?format(activity.calories):'—',food&&activity&&!future?signed(total-activity.calories):'—'];
+        vals.forEach((v,j)=>{ const td=document.createElement('td');td.textContent=v;if(j===1&&food&&!future){const bar=document.createElement('div');bar.className='bar';const fill=document.createElement('span');fill.style.width=Math.min(100,total/(activity?.calories??2500)*100)+'%';if(total>(activity?.calories??2500))fill.className='high';bar.append(fill);td.append(bar);}if(j===3&&food&&activity&&!future&&total>activity.calories)td.className='high';tr.append(td); });
+        const td=document.createElement('td');const b=document.createElement('button');b.type='button';b.textContent='ดู';b.disabled=future;b.addEventListener('click',()=>changeDay(day));td.append(b);tr.append(td);$('weekRows').append(tr);
+    }
+    $('weekIntake').textContent=days?format(intake)+' kcal':'—'; $('weekCount').textContent=days+' / 7 วันที่มีอาหาร';
+    $('weekAverage').textContent=days?format(intake/days)+' kcal':'—'; $('weekBurn').textContent=activityDays?format(burn)+' kcal':'—';$('weekActivityCount').textContent=activityDays+' / 7 วันที่เลือกกิจกรรม';
+    $('weekBalance').textContent=paired?signed(balance)+' kcal':'—';$('weekBalance').className=paired&&balance>0?'high':'';$('weekPaired').textContent=paired+' / 7 วันที่มีข้อมูลทั้งสอง';
+}
+$('prevWeek').addEventListener('click',()=>{weekDay=dateAdd(weekStart(weekDay),-7);renderWeek();});
+$('nextWeek').addEventListener('click',()=>{const next=dateAdd(weekStart(weekDay),7);if(next<=today()){weekDay=next;renderWeek();}});
+$('activity').addEventListener('change',()=>{const v=$('activity').value;if(Object.hasOwn(activities,v))activityRecords[currentDay]=v;else delete activityRecords[currentDay];save();render();});
+// 6. แสดงผล รายการอาหาร และประวัติ
+function render() {
+    const total = dayTotal(currentDay);
+    const status = getStatus(total, currentDay);
+    const items = records[currentDay] || [];
+    $('thaiDay').textContent = thaiDate(currentDay);
+    const activity=activityFor(currentDay); $('activity').value=activityRecords[currentDay]||'';
+    $('activityInfo').textContent=activity ? 'พลังงานที่ใช้โดยประมาณ '+format(activity.calories)+' kcal/วัน'+(items.length?' · ส่วนต่าง (กิน − ใช้) '+signed(total-activity.calories)+' kcal':'') : 'ยังไม่ได้เลือกกิจกรรม · ใช้ 2,500 kcal เป็นเกณฑ์สีชั่วคราว';
+    $('result').textContent = format(total) + ' kcal';
+    $('result').className = 'total ' + (items.length?status.color:'');
+    $('status').textContent = items.length ? status.text : 'ยังไม่มีรายการอาหาร';
+    $('status').className = items.length ? status.color : '';
+    $('entries').replaceChildren();
+    if (!items.length) $('entries').textContent = 'ยังไม่มีรายการ';
+    items.forEach((item, i) => {
+        const row = document.createElement('div'); row.className = 'entry';
+        const text = document.createElement('div');
+        text.textContent = item.name + ' × ' + format(item.amount) + ' ' + item.unit;
+        const energy = document.createElement('small'); energy.style.display = 'block'; energy.textContent = format(item.total) + ' kcal'; text.append(energy);
+        const remove = document.createElement('button'); remove.type = 'button'; remove.textContent = 'ลบ';
+        remove.setAttribute('aria-label', 'ลบ ' + item.name);
+        remove.addEventListener('click', () => { records[currentDay].splice(i, 1); if (!records[currentDay].length) delete records[currentDay]; save(); render(); });
+        row.append(text, remove); $('entries').append(row);
+    });
+    $('history').replaceChildren();
+    const dates = [...new Set([...Object.keys(records).filter(hasFood),...Object.keys(activityRecords)])].sort().reverse();
+    $('emptyHistory').hidden = dates.length > 0;
+    dates.forEach(date => {
+        const total = dayTotal(date); const status = getStatus(total, date);
+        const row = document.createElement('tr');
+        for (const [text, cls] of [[thaiDate(date), ''], [hasFood(date)?format(total)+' kcal':'ยังไม่บันทึก', hasFood(date)?status.color:''], [hasFood(date)?status.short:'—', hasFood(date)?status.color:'']]) {
+            const cell = document.createElement('td'); cell.textContent = text; cell.className = cls; row.append(cell);
+        }
+        const cell = document.createElement('td'); const button = document.createElement('button');
+        button.type = 'button'; button.textContent = 'ดู'; button.setAttribute('aria-label', 'ดูวันที่ ' + thaiDate(date));
+        button.addEventListener('click', () => changeDay(date)); cell.append(button); row.append(cell); $('history').append(row);
+    });
+    renderWeek();
+}
+function changeDay(day) {
+    $('day').max = today();
+    if (!day || day > today()) { $('day').value = currentDay; return; }
+    currentDay = day; weekDay=day; $('day').value = day; $('message').textContent = ''; render();
+}
+$('day').addEventListener('change', () => changeDay($('day').value));
+$('todayButton').addEventListener('click', () => changeDay(today()));
+$('resetButton').addEventListener('click', () => {
+    if (!records[currentDay]?.length) return;
+    if (confirm('ล้างรายการอาหารวันที่ ' + thaiDate(currentDay) + ' ทั้งหมดหรือไม่?')) {
+        delete records[currentDay]; save(); render();
+    }
+});
+// สำรองและย้ายข้อมูลข้ามเบราว์เซอร์แบบไฟล์ JSON
+$('exportButton').addEventListener('click',()=>{
+    const url=URL.createObjectURL(new Blob([JSON.stringify({version:2,records,activities:activityRecords},null,2)],{type:'application/json'}));
+    const a=document.createElement('a');a.href=url;a.download='CalTracker-backup-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$('backupMessage').textContent='สร้างไฟล์สำรองแล้ว';
+});
+$('importButton').addEventListener('click',()=>$('importFile').click());
+$('importFile').addEventListener('change',async()=>{
+    const file=$('importFile').files[0];if(!file)return;
+    try{
+        const data=JSON.parse(await file.text());const source=data.records, acts=data.activities||{};
+        if(!source||typeof source!=='object'||Array.isArray(source)||!acts||typeof acts!=='object'||Array.isArray(acts))throw Error('invalid');
+        const nextRecords={},nextActivities={};
+        const validDate=d=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&!Number.isNaN(new Date(d+'T12:00:00').getTime())&&dateAdd(d,0)===d&&d<=today();
+        for(const [d,items] of Object.entries(source)){
+            if(!validDate(d)||!Array.isArray(items)||!items.every(i=>i&&typeof i.name==='string'&&typeof i.unit==='string'&&Number.isFinite(i.calories)&&i.calories>=0&&Number.isFinite(i.amount)&&i.amount>0&&Number.isFinite(i.total)&&i.total>=0))throw Error('invalid');
+            nextRecords[d]=items;
+        }
+        for(const [d,v] of Object.entries(acts)){if(!validDate(d)||!Object.hasOwn(activities,v))throw Error('invalid');nextActivities[d]=v;}
+        if(!confirm('นำเข้าข้อมูลจากไฟล์นี้? ข้อมูลปัจจุบันจะถูกแทนที่ทั้งหมด ควรสำรองก่อน'))return;
+        records=nextRecords;activityRecords=nextActivities;save();render();$('backupMessage').textContent='นำเข้าข้อมูลสำเร็จ';
+    }catch(e){$('backupMessage').textContent='ไฟล์ไม่ถูกต้อง จึงยังไม่ได้เปลี่ยนข้อมูล';}finally{$('importFile').value='';}
+});
+// หากเปิดเว็บค้างข้ามวัน ให้เปลี่ยนไปวันใหม่เมื่อเดิมกำลังดูวันนี้
+let lastToday = today();
+setInterval(() => {
+    const now = today();
+    if (now !== lastToday) {
+        $('day').max = now;
+        if (currentDay === lastToday) changeDay(now);
+        lastToday = now;
+    }
+}, 1000);
+render();
+</script>
+<script>
+// PWA: install prompt, network status, and offline support.
+(() => {
+  const installButton = document.getElementById('installButton');
+  const help = document.getElementById('installHelp');
+  const status = document.getElementById('offlineStatus');
+  const connection = document.getElementById('connectionStatus');
+  let promptEvent = null;
+  const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const showMode = () => { if (standalone()) { installButton.hidden = true; help.hidden = true; } };
+  const showConnection = () => { connection.textContent = navigator.onLine ? 'ออนไลน์' : 'ออฟไลน์'; };
+  showMode(); showConnection();
+  window.addEventListener('online', showConnection);
+  window.addEventListener('offline', showConnection);
+  window.addEventListener('beforeinstallprompt', event => {
+    event.preventDefault(); promptEvent = event; if (!standalone()) installButton.hidden = false;
+  });
+  installButton.addEventListener('click', async () => {
+    if (!promptEvent) return;
+    const event = promptEvent; promptEvent = null; installButton.hidden = true;
+    try { await event.prompt(); await event.userChoice; } catch (_) { help.open = true; }
+  });
+  window.addEventListener('appinstalled', () => { promptEvent = null; installButton.hidden = true; help.hidden = true; });
+  if (!('serviceWorker' in navigator) || !window.isSecureContext || location.protocol === 'file:') {
+    status.textContent = 'เปิดผ่าน HTTPS หรือ localhost เพื่อเปิดใช้ระบบออฟไลน์และติดตั้งแอป';
+    return;
+  }
+  navigator.serviceWorker.register('./service-worker.js').then(async () => {
+    await navigator.serviceWorker.ready;
+    status.textContent = 'พร้อมใช้งานออฟไลน์บนอุปกรณ์นี้';
+  }).catch(() => { status.textContent = 'ยังเตรียมระบบออฟไลน์ไม่สำเร็จ ลองเปิดเว็บขณะออนไลน์อีกครั้ง'; });
+})();
+</script>
+</body>
+</html>
