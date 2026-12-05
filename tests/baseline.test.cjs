@@ -98,7 +98,7 @@ test('weekly status uses paired days only and excludes future',()=>{
 });
 test('catalog has unique IDs, all 15 categories, portions and provenance',()=>{
  const run=context();const f=JSON.parse(run('JSON.stringify(foods)'));const c=JSON.parse(run('JSON.stringify(categories)'));
- assert.equal(c.length,15);assert.equal(new Set(f.map(x=>x.id)).size,f.length);assert.equal(f.length,140);
+ assert.equal(c.length,15);assert.equal(new Set(f.map(x=>x.id)).size,f.length);assert.equal(f.length,218);
  for(const row of f){assert.ok(c.some(x=>x.id===row.category));assert.ok(Number.isFinite(row.calories)&&row.calories>=0);for(const k of ['unit','weight','method','source'])assert.ok(row[k]);assert.ok(typeof row.estimate==='boolean');assert.match(row.url,/^https:\/\//);}
  for(const cat of c)assert.ok(f.some(x=>x.category===cat.id));
 });
