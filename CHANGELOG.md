@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.6.1 — Staging
+- Add 19 spicy salads and 17 grilled foods; 140 foods in 15 categories.
+- Document source, serving and assumptions; all new values are estimates.
+- No changes to energy calculation or storage keys.
+
 ## v0.6.0 — Staging
 - Expand to 104 food entries and 13 categories with provenance and serving units.
 - Add five goal presets and optional manual target; preserve historical snapshots and legacy backups.
