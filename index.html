@@ -49,12 +49,13 @@ body { padding-bottom: env(safe-area-inset-bottom, 0px); }
 #appPanel p { margin: 6px 0; }
 #installButton { margin-top: 8px; }
 button:disabled { opacity:.5; cursor:default; }
+.neutral{color:#586762}.bar span.low{background:#976600}.bar span.neutral{background:#84918c}.food-card{display:flex;gap:4px;min-width:0}.food-card>button:first-child{flex:1;min-width:0;overflow-wrap:anywhere}.food-card>button:last-child{flex:none;width:44px;padding:4px;text-align:center}.food-card button[aria-pressed=true]{border-color:#24654f}.food-detail{overflow-wrap:anywhere}#foodButtons{max-height:420px;overflow-y:auto;padding:3px;overscroll-behavior:contain}.progress-label{font-size:14px;font-weight:600;margin:6px 0}.filter-row{margin:8px 0}.filter-row button{flex:1}.source-link{overflow-wrap:anywhere}@media(max-width:400px){.foods{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <main>
 <h1>CalTracker</h1>
-<p class="subtitle">บันทึกแคลอรี่รายวันและรายสัปดาห์ · v0.4.0 · Personal Energy Tracker</p>
+<p class="subtitle">บันทึกแคลอรี่รายวันและรายสัปดาห์ · v0.5.0 · Personal Energy Tracker</p>
 <section id="appPanel" aria-label="การติดตั้งและสถานะออฟไลน์">
   <div class="row"><strong>CalTracker Mobile</strong><small id="connectionStatus" role="status"></small></div>
   <p class="hint" id="offlineStatus" role="status">กำลังตรวจสอบการรองรับออฟไลน์…</p>
@@ -92,26 +93,21 @@ button:disabled { opacity:.5; cursor:default; }
   <select id="activity"><option value="">ยังไม่ได้เลือกกิจกรรม</option></select>
   <p id="activityInfo" class="hint"></p><div class="metrics"><div class="metric"><small>พลังงานที่ใช้ (TDEE)</small><strong id="dailyBurn">—</strong></div><div class="metric"><small>เป้าหมายการกิน</small><strong id="dailyGoal">—</strong></div></div><p id="goalDifference" class="hint"></p>
   <div id="result" class="total" aria-live="polite">0 kcal</div>
-  <div id="status" aria-live="polite"></div>
-  <p class="hint">สีแดงเมื่อเกินเป้าหมายการกิน สีเหลืองเมื่อยอดบันทึกต่ำกว่า 1,500 kcal (เกณฑ์เดิมสำหรับการแสดงสีเท่านั้น ไม่ใช่ขั้นต่ำที่แนะนำ) ยอดระหว่างวันอาจยังไม่ครบ</p>
+  <div id="status" aria-live="polite"></div><div id="dailyProgressLabel" class="progress-label"></div><div id="dailyProgress" class="bar" role="progressbar" aria-label="สัดส่วนเป้าหมายรายวัน" aria-valuemin="0" aria-valuemax="100"><span></span></div>
+  <p class="hint">สีเปรียบเทียบกับเป้าหมายที่ตั้งไว้เท่านั้น ไม่ใช่การวินิจฉัยสุขภาพหรือคำแนะนำให้กินเพิ่มหรือลด ยอดระหว่างวันอาจยังไม่ครบ</p>
 </section>
 <section>
   <h2>เพิ่มอาหาร</h2>
-  <div id="categoryButtons" class="foods"></div>
+  <label for="foodSearch">ค้นหาชื่ออาหาร</label><input id="foodSearch" type="search" placeholder="เช่น กะเพรา ไก่ ข้าว"><div class="actions filter-row"><button id="allFoods" type="button">ทั้งหมด</button><button id="favoriteFoods" type="button">★ โปรด</button><button id="frequentFoods" type="button">กินบ่อย</button><button id="ownFoods" type="button">ของฉัน</button></div><div id="categoryButtons" class="foods"></div>
   <div id="categoryPanel" class="panel" hidden>
     <div id="categoryTitle" class="category-label"></div>
     <div id="foodButtons" class="foods"></div>
-    <div id="noodlePanel" hidden>
-      <label for="noodleType">เลือกชนิดเส้น</label>
-      <select id="noodleType"><option value="small">เส้นเล็ก</option><option value="wide">เส้นใหญ่</option><option value="instant">เส้นมาม่า</option></select>
-      <p class="hint">สูตรประมาณต่อชาม: เนื้อ+ลูกชิ้น+น้ำซุปข้น 150 kcal (สมมติ) + เส้นตามชนิดที่เลือก สามารถแก้ไขค่าได้ตามปริมาณจริง</p>
-    </div>
   </div>
-  <p id="selectedFood" class="hint">ยังไม่ได้เลือกอาหาร</p>
+  <p id="selectedFood" class="hint">ยังไม่ได้เลือกอาหาร</p><p id="selectedSource" class="hint source-link"></p>
   <details id="customDetails"><summary>อาหารอื่น ๆ (กรอกแคลอรี่เอง)</summary>
     <label for="customName">ชื่ออาหาร</label><input id="customName" placeholder="เช่น อกไก่ทอด" maxlength="100">
-    <label for="customCalories">แคลอรี่ต่อหน่วย (kcal)</label><input id="customCalories" type="number" min="0" step="any" placeholder="เช่น 150">
-    <button id="customButton" type="button" style="margin-top:8px">เลือกอาหารนี้</button>
+    <label for="customUnit">หน่วย (เช่น ชิ้น / จาน)</label><input id="customUnit" maxlength="40" value="หน่วย"><label for="customWeight">น้ำหนักหรือขนาด (ไม่บังคับ)</label><input id="customWeight" maxlength="80" placeholder="เช่น 100 กรัม"><label for="customCalories">แคลอรี่ต่อหน่วย (kcal)</label><input id="customCalories" type="number" min="0" step="any" placeholder="เช่น 150">
+    <button id="customButton" type="button" style="margin-top:8px">บันทึกอาหารของฉันและเลือก</button>
   </details>
   <label for="amount">จำนวน <span id="unit"></span></label>
   <input id="amount" type="number" value="1" min="0.01" step="any" inputmode="decimal">
@@ -120,20 +116,8 @@ button:disabled { opacity:.5; cursor:default; }
   <p id="preview" class="hint"></p>
   <button class="primary" id="addButton" type="button">เพิ่มแคลอรี่</button>
   <p id="message" class="message" role="status"></p>
-  <p class="hint">ค่าอ้างอิงตามขนาดและสูตรที่ระบุ ไม่ใช่ผลตรวจอาหารที่กินจริง หากต่างจากนี้ให้ใช้เมนูอาหารอื่น ๆ เพื่อกรอกค่าตามฉลากหรือปริมาณจริง</p>
-  <details><summary>แหล่งอ้างอิงพลังงานและสมมติฐาน</summary>
-    <ul class="hint">
-      <li>ก๋วยเตี๋ยวเนื้อน้ำข้น: ยังไม่มีค่าตรวจวัดตรงสูตรที่ใช้ จึงประมาณเนื้อ ลูกชิ้นและน้ำซุป 150 kcal/ชาม (สมมติ) + เส้นเล็กหรือเส้นใหญ่สุก 150 กรัม × 108 kcal/100 กรัม = 312 kcal; เส้นมาม่าแห้ง 50 กรัม × 440 kcal/100 กรัม = 370 kcal รวมส่วนประกอบอื่นแล้ว โดยใช้ข้อมูล <a href="https://fdc.nal.usda.gov/food-details/168914/nutrients">USDA เส้นข้าวสุก</a> และ <a href="https://fdc.nal.usda.gov/food-details/171177/nutrients">USDA ราเมงแห้งทั่วไป</a> เป็นตัวแทน ไม่ใช่ค่าที่ตรวจวัดเฉพาะเส้นแต่ละชนิดหรือร้านอาหาร เส้นใหญ่ที่คลุกน้ำมันอาจสูงกว่านี้</li>
-      <li>ไข่ดาว: 112 kcal/ฟอง (ปัดจาก 112.39) ตาม <a href="https://nutrition2.anamai.moph.go.th/web-upload/6x22caac0452648c8dd1f534819ba2f16c/202012/m_news/9419/194519/file_download/a7030e407e74664054ab01f09ced363c.pdf#page=17">กรมอนามัย คู่มือเมนูไข่</a> สูตรทอดด้วยน้ำมัน ปริมาณน้ำมันที่ติดไข่จริงอาจต่างกัน</li>
-      <li>ก๋วยเตี๋ยวเนื้อ (ข้อมูลอ้างอิงเดิม ไม่ใช่สูตรน้ำข้น): <a href="https://nutrition2.anamai.moph.go.th/web-upload/6x22caac0452648c8dd1f534819ba2f16c/m_document/32006/14552/file_download/b1e88d991fb8a07533dfcbe1467774a6.pdf#page=8" target="_blank" rel="noopener noreferrer">กรมอนามัย โครงการปริมาณสารอาหารในอาหารจานเดียว หน้า 8</a> — เส้นเล็กน้ำลูกชิ้นเนื้อสด 245 kcal/377 กรัม</li>
-      <li>ข้าวสวย: <a href="https://www.siphhospital.com/th/news/article/share/food-exchange-for-diabetes" target="_blank" rel="noopener noreferrer">โรงพยาบาลศิริราช ปิยมหาราชการุณย์</a> — 80 kcal/ทัพพีมาตรฐาน</li>
-      <li>ไข่เจียว: <a href="https://hed.hss.moph.go.th/wp-content/uploads/2024/05/คู่มือการดูแลสุขภาพตามหลัก-3อ.2ส.-สำหรับแกนนำสุขภาพ.pdf#page=21" target="_blank" rel="noopener noreferrer">กรมสนับสนุนบริการสุขภาพ คู่มือ 3อ.2ส. หน้า 17</a> — 253 kcal/ไข่ 1 ฟอง สูตรใช้น้ำมัน 4 ช้อนชา ไม่รวมข้าว</li>
-      <li>มาม่า: <a href="https://ppe-shopping.lotuss.com/th/product/mama-minced-pork-flavour-instant-noodles-60g-x-10pcs-56995" target="_blank" rel="noopener noreferrer">ข้อมูลฉลากสินค้าบน Lotus’s</a> — รสหมูสับ 60 กรัม 280 kcal/ซอง</li>
-      <li>ไข่ต้ม: <a href="https://www.ars.usda.gov/ARSUserFiles/oc/np/NutritiveValueofFoods/NutritiveValueofFoods.pdf#page=28" target="_blank" rel="noopener noreferrer">USDA Nutritive Value of Foods ตาราง 9 รายการ 146</a> — 78 kcal/50 กรัม</li>
-      <li>ไก่สับสุก: <a href="https://www.ars.usda.gov/ARSUserFiles/80400535/Data/SR/SR28/reports/sr28fg05.pdf#page=494" target="_blank" rel="noopener noreferrer">USDA SR28 NDB 05333</a> — ไก่สับทำสุกในกระทะ 189 kcal/100 กรัม; สมมุติ 1 ทัพพี = 60 กรัม จึงได้ 113.4 kcal ปัดเป็น 113 kcal (น้ำหนักต่อทัพพีไม่ได้มาจาก USDA)</li>
-    </ul>
-    <p class="hint">ประวัติเดิมยังคงใช้ค่าที่บันทึกตอนเพิ่มอาหาร ไม่ปรับย้อนหลังอัตโนมัติ</p>
-  </details>
+  <p class="hint">ค่าอ้างอิงตามขนาดและสูตรที่ระบุ ไม่ใช่ผลตรวจอาหารที่กินจริง แก้พลังงานต่อหน่วยได้ก่อนบันทึก อาหารที่ผู้ใช้สร้างเองจะถูกจดจำในเครื่อง</p>
+  <details><summary>แหล่งอ้างอิงและความหมายของค่าประมาณ</summary><p class="hint">แสดงที่มา น้ำหนัก วิธีปรุง และค่าประมาณเมื่อเลือกอาหารแต่ละรายการ ข้อมูลจากตัวอย่างหรือฉลากไม่ใช่ค่าจริงทุกจาน ประวัติเดิมไม่ถูกคำนวณใหม่</p></details>
 </section>
 <section>
   <div class="row"><h2>รายการอาหารของวันที่เลือก</h2><button id="resetButton" type="button">ล้างรายการวันที่เลือก</button></div>
@@ -149,7 +133,7 @@ button:disabled { opacity:.5; cursor:default; }
     <div class="metric"><small>พลังงานที่ใช้ตามกิจกรรม</small><strong id="weekBurn">—</strong><small id="weekActivityCount"></small></div>
     <div class="metric"><small>ส่วนต่าง (กิน − ใช้)</small><strong id="weekBalance">—</strong><small id="weekPaired"></small></div>
   </div>
-  <div class="metrics"><div class="metric"><small>เป้าหมายรวมวันที่บันทึกเป้า</small><strong id="weekGoal">—</strong><small id="weekGoalCount"></small></div><div class="metric"><small>ส่วนต่างจากเป้าการกิน</small><strong id="weekGoalDiff">—</strong><small id="weekGoalPaired"></small></div></div><div class="scroll"><table class="history weektable"><thead><tr><th>วัน / วันที่</th><th>กิน (kcal)</th><th>ใช้ (kcal)</th><th>เป้ากิน</th><th>ส่วนต่าง กิน−ใช้</th><th>ดู</th></tr></thead><tbody id="weekRows"></tbody></table></div>
+  <div class="metrics"><div class="metric"><small>เป้าหมายรวมวันที่บันทึกเป้า</small><strong id="weekGoal">—</strong><small id="weekGoalCount"></small></div><div class="metric"><small>ส่วนต่างจากเป้าการกิน</small><strong id="weekGoalDiff">—</strong><small id="weekGoalPaired"></small></div></div><div id="weeklyStatus" aria-live="polite"></div><div id="weeklyProgressLabel" class="progress-label"></div><div id="weeklyProgress" class="bar" role="progressbar" aria-label="สัดส่วนเป้าหมายรายสัปดาห์" aria-valuemin="0" aria-valuemax="100"><span></span></div><p class="hint">เปรียบเทียบเฉพาะวันที่มีทั้งอาหารและเป้าหมาย สีไม่ใช่การวินิจฉัยสุขภาพ</p><div class="scroll"><table class="history weektable"><thead><tr><th>วัน / วันที่</th><th>กิน (kcal)</th><th>ใช้ (kcal)</th><th>เป้ากิน</th><th>ส่วนต่าง กิน−ใช้</th><th>ดู</th></tr></thead><tbody id="weekRows"></tbody></table></div>
   <p class="hint">สัปดาห์จันทร์–อาทิตย์ · ส่วนต่างรวมเฉพาะวันที่มีทั้งอาหารและกิจกรรม ไม่ถือว่าวันที่ไม่บันทึกอาหารคือกิน 0 · ยอดระหว่างวันอาจยังไม่ครบ</p>
   <details open><summary>ประมาณการจากโปรไฟล์ปัจจุบัน หากกิจกรรมเหมือนกัน 7 วัน</summary><table class="history"><thead><tr><th>กิจกรรม</th><th>kcal/วัน</th><th>kcal/สัปดาห์</th></tr></thead><tbody id="activityEstimates"></tbody></table><p id="weeklyPlan" class="hint"></p></details>
 </section>
@@ -164,14 +148,736 @@ button:disabled { opacity:.5; cursor:default; }
 <script>
 // 1. ข้อมูลอาหารและตัวแปรที่ใช้ร่วมกัน
 const foods = [
-    { category:'rice', name:'ข้าวสวย', calories:80, unit:'ทัพพี', note:'ทัพพีมาตรฐาน' },
-    { category:'egg', name:'ไข่ต้ม', calories:78, unit:'ฟอง', note:'ไข่ใหญ่ 50 กรัม' },
-    { category:'egg', name:'ไข่เจียว', calories:253, unit:'ฟอง', note:'ไข่ 1 ฟอง น้ำมัน 4 ช้อนชา ไม่รวมข้าว' },
-    { category:'egg', name:'ไข่ดาว', calories:112, unit:'ฟอง', note:'กรมอนามัย สูตรทอดน้ำมัน 112.39 kcal' },
-    { category:'instant', name:'มาม่า รสหมูสับ', calories:280, unit:'ซอง', note:'60 กรัม รวมเครื่องปรุงตามฉลาก' },
-    { category:'meat', name:'ไก่สับสุก', calories:113, unit:'ทัพพี', note:'สมมติ 60 กรัม/ทัพพี จาก 189 kcal/100 กรัม' }
+  {
+    "id": "rice-white",
+    "category": "rice",
+    "name": "ข้าวสวย",
+    "calories": 80,
+    "unit": "ทัพพี",
+    "weight": "ประมาณ 60 กรัม (สมมติ)",
+    "method": "หุงสุก",
+    "source": "ศิริราช ปิยมหาราชการุณย์ — อาหารแลกเปลี่ยน",
+    "url": "https://www.siphhospital.com/th/news/article/share/food-exchange-for-diabetes",
+    "estimate": true,
+    "note": "น้ำหนักต่อทัพพีเป็นสมมติฐาน"
+  },
+  {
+    "id": "rice-brown",
+    "category": "rice",
+    "name": "ข้าวกล้อง",
+    "calories": 80,
+    "unit": "ทัพพี",
+    "weight": "ประมาณ 60 กรัม (สมมติ)",
+    "method": "หุงสุก",
+    "source": "ศิริราช — กลุ่มข้าวแป้ง (ค่าแลกเปลี่ยน)",
+    "url": "https://www.siphhospital.com/th/news/article/share/food-exchange-for-diabetes",
+    "estimate": true,
+    "note": "ใช้ค่ากลุ่มข้าว ไม่ใช่ผลวิเคราะห์ข้าวกล้อง"
+  },
+  {
+    "id": "sticky-rice",
+    "category": "rice",
+    "name": "ข้าวเหนียว",
+    "calories": 240,
+    "unit": "ขีด",
+    "weight": "100 กรัม",
+    "method": "นึ่งสุก",
+    "source": "ศูนย์อนามัยที่ 8 กรมอนามัย",
+    "url": "https://hpc8.anamai.moph.go.th/web-upload/33x91c391ba1d84e86abe95739e728dc960/202504/m_document/38902/47532/file_download/98ed7b2fab3ebc9e26623e2349db3fa3.pdf#page=51",
+    "estimate": true,
+    "note": ""
+  },
+  {
+    "id": "noodle-beef",
+    "category": "noodle",
+    "name": "ก๋วยเตี๋ยวเส้นเล็กน้ำลูกชิ้นเนื้อสด",
+    "calories": 245,
+    "unit": "ชาม",
+    "weight": "377 กรัม",
+    "method": "ต้ม / น้ำซุป",
+    "source": "กรมอนามัย — โครงการปริมาณสารอาหารในอาหารจานเดียว หน้า 8",
+    "url": "https://nutrition2.anamai.moph.go.th/web-upload/6x22caac0452648c8dd1f534819ba2f16c/m_document/32006/14552/file_download/b1e88d991fb8a07533dfcbe1467774a6.pdf#page=8",
+    "estimate": false,
+    "note": ""
+  },
+  {
+    "id": "noodle-pork",
+    "category": "noodle",
+    "name": "ก๋วยเตี๋ยวเส้นเล็กหมูน้ำตก",
+    "calories": 463,
+    "unit": "ชาม",
+    "weight": "572 กรัม",
+    "method": "ต้ม / น้ำตก",
+    "source": "กรมอนามัย — โครงการปริมาณสารอาหารในอาหารจานเดียว หน้า 8",
+    "url": "https://nutrition2.anamai.moph.go.th/web-upload/6x22caac0452648c8dd1f534819ba2f16c/m_document/32006/14552/file_download/b1e88d991fb8a07533dfcbe1467774a6.pdf#page=8",
+    "estimate": false,
+    "note": ""
+  },
+  {
+    "id": "noodle-chicken",
+    "category": "noodle",
+    "name": "ก๋วยเตี๋ยวเส้นใหญ่น่องไก่ตุ๋น",
+    "calories": 423,
+    "unit": "ชาม",
+    "weight": "535 กรัม",
+    "method": "ตุ๋น / น้ำซุป",
+    "source": "กรมอนามัย — โครงการปริมาณสารอาหารในอาหารจานเดียว หน้า 8",
+    "url": "https://nutrition2.anamai.moph.go.th/web-upload/6x22caac0452648c8dd1f534819ba2f16c/m_document/32006/14552/file_download/b1e88d991fb8a07533dfcbe1467774a6.pdf#page=8",
+    "estimate": false,
+    "note": ""
+  },
+  {
+    "id": "yentafo",
+    "category": "noodle",
+    "name": "เย็นตาโฟเส้นใหญ่",
+    "calories": 381,
+    "unit": "ชาม",
+    "weight": "518 กรัม",
+    "method": "ต้ม / น้ำซุป",
+    "source": "กรมอนามัย — โครงการปริมาณสารอาหารในอาหารจานเดียว หน้า 8",
+    "url": "https://nutrition2.anamai.moph.go.th/web-upload/6x22caac0452648c8dd1f534819ba2f16c/m_document/32006/14552/file_download/b1e88d991fb8a07533dfcbe1467774a6.pdf#page=8",
+    "estimate": false,
+    "note": ""
+  },
+  {
+    "id": "wonton",
+    "category": "noodle",
+    "name": "บะหมี่เกี๊ยวหมูแดง",
+    "calories": 332,
+    "unit": "ชาม",
+    "weight": "485 กรัม",
+    "method": "ต้ม / น้ำซุป",
+    "source": "กรมอนามัย — โครงการปริมาณสารอาหารในอาหารจานเดียว หน้า 8",
+    "url": "https://nutrition2.anamai.moph.go.th/web-upload/6x22caac0452648c8dd1f534819ba2f16c/m_document/32006/14552/file_download/b1e88d991fb8a07533dfcbe1467774a6.pdf#page=8",
+    "estimate": false,
+    "note": ""
+  },
+  {
+    "id": "kuakai",
+    "category": "noodle",
+    "name": "ก๋วยเตี๋ยวคั่วไก่",
+    "calories": 495,
+    "unit": "จาน",
+    "weight": "250 กรัม",
+    "method": "ผัด",
+    "source": "กรมอนามัย — โครงการปริมาณสารอาหารในอาหารจานเดียว หน้า 8",
+    "url": "https://nutrition2.anamai.moph.go.th/web-upload/6x22caac0452648c8dd1f534819ba2f16c/m_document/32006/14552/file_download/b1e88d991fb8a07533dfcbe1467774a6.pdf#page=8",
+    "estimate": false,
+    "note": ""
+  },
+  {
+    "id": "thick-small",
+    "category": "noodle",
+    "name": "ก๋วยเตี๋ยวเนื้อน้ำข้น · เส้นเล็ก",
+    "calories": 312,
+    "unit": "ชาม",
+    "weight": "เส้นสุก 150 กรัม + เครื่องไม่ทราบน้ำหนัก",
+    "method": "ต้ม / น้ำข้น",
+    "source": "USDA เส้นตัวแทน; เครื่องและน้ำซุปสมมติ 150 kcal",
+    "url": "https://fdc.nal.usda.gov/food-details/168914/nutrients",
+    "estimate": true,
+    "note": "สูตรประมาณเดิม v0.4.0"
+  },
+  {
+    "id": "thick-wide",
+    "category": "noodle",
+    "name": "ก๋วยเตี๋ยวเนื้อน้ำข้น · เส้นใหญ่",
+    "calories": 312,
+    "unit": "ชาม",
+    "weight": "เส้นสุก 150 กรัม + เครื่องไม่ทราบน้ำหนัก",
+    "method": "ต้ม / น้ำข้น",
+    "source": "USDA เส้นตัวแทน; เครื่องและน้ำซุปสมมติ 150 kcal",
+    "url": "https://fdc.nal.usda.gov/food-details/168914/nutrients",
+    "estimate": true,
+    "note": "สูตรประมาณเดิม v0.4.0"
+  },
+  {
+    "id": "thick-instant",
+    "category": "noodle",
+    "name": "ก๋วยเตี๋ยวเนื้อน้ำข้น · เส้นมาม่า",
+    "calories": 370,
+    "unit": "ชาม",
+    "weight": "เส้นแห้ง 50 กรัม + เครื่องไม่ทราบน้ำหนัก",
+    "method": "ต้ม / น้ำข้น",
+    "source": "USDA เส้นตัวแทน; เครื่องและน้ำซุปสมมติ 150 kcal",
+    "url": "https://fdc.nal.usda.gov/food-details/171177/nutrients",
+    "estimate": true,
+    "note": "สูตรประมาณเดิม v0.4.0"
+  },
+  {
+    "id": "egg-boiled",
+    "category": "egg",
+    "name": "ไข่ต้ม",
+    "calories": 78,
+    "unit": "ฟอง",
+    "weight": "50 กรัม",
+    "method": "ต้ม",
+    "source": "USDA Nutritive Value of Foods รายการ 146",
+    "url": "https://www.ars.usda.gov/ARSUserFiles/oc/np/NutritiveValueofFoods/NutritiveValueofFoods.pdf#page=28",
+    "estimate": true,
+    "note": "ค่าเดิม; ไข่ขนาดใหญ่"
+  },
+  {
+    "id": "egg-omelet",
+    "category": "egg",
+    "name": "ไข่เจียว",
+    "calories": 253,
+    "unit": "ฟอง",
+    "weight": "60 กรัม (น้ำหนักตัวอย่างที่รายงาน)",
+    "method": "ทอด",
+    "source": "กรมสนับสนุนบริการสุขภาพ คู่มือ 3อ.2ส. หน้า 17",
+    "url": "https://hed.hss.moph.go.th/wp-content/uploads/2024/05/คู่มือการดูแลสุขภาพตามหลัก-3อ.2ส.-สำหรับแกนนำสุขภาพ.pdf#page=21",
+    "estimate": true,
+    "note": "สูตรใช้น้ำมัน 4 ช้อนชา; ปริมาณจริงอาจต่างกัน"
+  },
+  {
+    "id": "egg-fried",
+    "category": "egg",
+    "name": "ไข่ดาว",
+    "calories": 112,
+    "unit": "ฟอง",
+    "weight": "ไข่ประมาณ 50 กรัม + น้ำมัน (ไม่ทราบน้ำหนักที่ดูดซึม)",
+    "method": "ทอด",
+    "source": "กรมอนามัย คู่มือเมนูไข่",
+    "url": "https://nutrition2.anamai.moph.go.th/web-upload/6x22caac0452648c8dd1f534819ba2f16c/202012/m_news/9419/194519/file_download/a7030e407e74664054ab01f09ced363c.pdf#page=17",
+    "estimate": true,
+    "note": "ปัดจาก 112.39; น้ำหนักไข่สมมติ"
+  },
+  {
+    "id": "chicken-mince",
+    "category": "chicken",
+    "name": "ไก่สับสุก",
+    "calories": 113,
+    "unit": "ทัพพี",
+    "weight": "60 กรัม (สมมติ)",
+    "method": "ทำสุกในกระทะ",
+    "source": "USDA SR28 NDB 05333; 189 kcal/100 g",
+    "url": "https://www.ars.usda.gov/ARSUserFiles/80400535/Data/SR/SR28/reports/sr28fg05.pdf#page=494",
+    "estimate": true,
+    "note": ""
+  },
+  {
+    "id": "chicken-breast",
+    "category": "chicken",
+    "name": "อกไก่ไม่ติดหนัง (ไม่เติมน้ำมัน)",
+    "calories": 35,
+    "unit": "ส่วน",
+    "weight": "30 กรัม",
+    "method": "ต้ม / ทำสุก",
+    "source": "ศิริราช — เนื้อสัตว์ไขมันต่ำมาก",
+    "url": "https://www.siphhospital.com/th/news/article/share/food-exchange-for-diabetes",
+    "estimate": true,
+    "note": "ค่าอาหารแลกเปลี่ยน ไม่ใช่ค่าตรวจวัดเฉพาะเมนู"
+  },
+  {
+    "id": "chicken-fried",
+    "category": "chicken",
+    "name": "อกไก่ทอดไม่ชุบแป้ง",
+    "calories": 151,
+    "unit": "ชิ้น",
+    "weight": "60 กรัมอกไก่สุก + น้ำมันสมมติ 9 กรัม",
+    "method": "ทอด",
+    "source": "ศิริราช — อกไก่ 35 kcal/30 g; น้ำมัน 9 kcal/g",
+    "url": "https://www.siphhospital.com/th/news/article/share/food-exchange-for-diabetes",
+    "estimate": true,
+    "note": "70 + 81 = 151 kcal (ปัดประมาณ 151)"
+  },
+  {
+    "id": "pork-lean",
+    "category": "meat",
+    "name": "หมูเนื้อแดงสุก",
+    "calories": 75,
+    "unit": "ส่วน",
+    "weight": "30 กรัม",
+    "method": "ทำสุกไม่เติมน้ำมัน",
+    "source": "ศิริราช — อาหารแลกเปลี่ยนเนื้อสัตว์",
+    "url": "https://www.siphhospital.com/th/news/article/share/food-exchange-for-diabetes",
+    "estimate": true,
+    "note": ""
+  },
+  {
+    "id": "beef",
+    "category": "meat",
+    "name": "เนื้อวัวสุก",
+    "calories": 75,
+    "unit": "ส่วน",
+    "weight": "30 กรัม",
+    "method": "ทำสุกไม่เติมน้ำมัน",
+    "source": "ศิริราช — อาหารแลกเปลี่ยนเนื้อสัตว์",
+    "url": "https://www.siphhospital.com/th/news/article/share/food-exchange-for-diabetes",
+    "estimate": true,
+    "note": ""
+  },
+  {
+    "id": "pork-ball",
+    "category": "meat",
+    "name": "ลูกชิ้นหมูสุก",
+    "calories": 55,
+    "unit": "ส่วน",
+    "weight": "30 กรัม",
+    "method": "ทำสุกไม่เติมน้ำมัน",
+    "source": "ศิริราช — อาหารแลกเปลี่ยนเนื้อสัตว์",
+    "url": "https://www.siphhospital.com/th/news/article/share/food-exchange-for-diabetes",
+    "estimate": true,
+    "note": ""
+  },
+  {
+    "id": "shrimp",
+    "category": "meat",
+    "name": "กุ้งสุก",
+    "calories": 100,
+    "unit": "ส่วน",
+    "weight": "84 กรัม",
+    "method": "ต้ม / อบไม่เติมเครื่องปรุง",
+    "source": "FDA Cooked Seafood",
+    "url": "https://www.fda.gov/food/nutrition-food-labeling-and-critical-foods/nutrition-information-cooked-seafood-purchased-raw",
+    "estimate": false,
+    "note": ""
+  },
+  {
+    "id": "salmon",
+    "category": "meat",
+    "name": "แซลมอนสุก (Atlantic/Coho/Sockeye/Chinook)",
+    "calories": 200,
+    "unit": "ส่วน",
+    "weight": "84 กรัม",
+    "method": "ต้ม / อบไม่เติมเครื่องปรุง",
+    "source": "FDA Cooked Seafood",
+    "url": "https://www.fda.gov/food/nutrition-food-labeling-and-critical-foods/nutrition-information-cooked-seafood-purchased-raw",
+    "estimate": false,
+    "note": ""
+  },
+  {
+    "id": "basil-chicken",
+    "category": "meal",
+    "name": "ข้าวราดผัดกะเพราไก่",
+    "calories": 469,
+    "unit": "จาน",
+    "weight": "270 กรัม",
+    "method": "ผัดราดข้าว",
+    "source": "กรมอนามัย — โครงการปริมาณสารอาหารในอาหารจานเดียว หน้า 6",
+    "url": "https://nutrition2.anamai.moph.go.th/web-upload/6x22caac0452648c8dd1f534819ba2f16c/m_document/32006/14552/file_download/b1e88d991fb8a07533dfcbe1467774a6.pdf#page=6",
+    "estimate": false,
+    "note": ""
+  },
+  {
+    "id": "green-curry-rice",
+    "category": "meal",
+    "name": "ข้าวราดแกงเขียวหวานไก่",
+    "calories": 313,
+    "unit": "จาน",
+    "weight": "278 กรัม",
+    "method": "แกงกะทิราดข้าว",
+    "source": "กรมอนามัย — โครงการปริมาณสารอาหารในอาหารจานเดียว หน้า 6",
+    "url": "https://nutrition2.anamai.moph.go.th/web-upload/6x22caac0452648c8dd1f534819ba2f16c/m_document/32006/14552/file_download/b1e88d991fb8a07533dfcbe1467774a6.pdf#page=6",
+    "estimate": false,
+    "note": ""
+  },
+  {
+    "id": "garlic-pork",
+    "category": "meal",
+    "name": "ข้าวราดหมูทอดกระเทียม",
+    "calories": 441,
+    "unit": "จาน",
+    "weight": "228 กรัม",
+    "method": "ทอดราดข้าว",
+    "source": "กรมอนามัย — โครงการปริมาณสารอาหารในอาหารจานเดียว หน้า 7",
+    "url": "https://nutrition2.anamai.moph.go.th/web-upload/6x22caac0452648c8dd1f534819ba2f16c/m_document/32006/14552/file_download/b1e88d991fb8a07533dfcbe1467774a6.pdf#page=7",
+    "estimate": false,
+    "note": ""
+  },
+  {
+    "id": "veggie-rice",
+    "category": "meal",
+    "name": "ข้าวราดผัดผักรวม",
+    "calories": 332,
+    "unit": "จาน",
+    "weight": "282 กรัม",
+    "method": "ผัดราดข้าว",
+    "source": "กรมอนามัย — โครงการปริมาณสารอาหารในอาหารจานเดียว หน้า 7",
+    "url": "https://nutrition2.anamai.moph.go.th/web-upload/6x22caac0452648c8dd1f534819ba2f16c/m_document/32006/14552/file_download/b1e88d991fb8a07533dfcbe1467774a6.pdf#page=7",
+    "estimate": false,
+    "note": ""
+  },
+  {
+    "id": "spicy-chicken-rice",
+    "category": "meal",
+    "name": "ข้าวราดผัดเผ็ดไก่หน่อไม้ดอง",
+    "calories": 402,
+    "unit": "จาน",
+    "weight": "268 กรัม",
+    "method": "ผัดราดข้าว",
+    "source": "กรมอนามัย — โครงการปริมาณสารอาหารในอาหารจานเดียว หน้า 7",
+    "url": "https://nutrition2.anamai.moph.go.th/web-upload/6x22caac0452648c8dd1f534819ba2f16c/m_document/32006/14552/file_download/b1e88d991fb8a07533dfcbe1467774a6.pdf#page=7",
+    "estimate": false,
+    "note": ""
+  },
+  {
+    "id": "soup-beef",
+    "category": "side",
+    "name": "เกาเหลาเนื้อตุ๋น",
+    "calories": 149,
+    "unit": "ชาม",
+    "weight": "310 กรัม",
+    "method": "ตุ๋น / น้ำซุป",
+    "source": "กรมอนามัย — โครงการปริมาณสารอาหารในอาหารจานเดียว หน้า 7",
+    "url": "https://nutrition2.anamai.moph.go.th/web-upload/6x22caac0452648c8dd1f534819ba2f16c/m_document/32006/14552/file_download/b1e88d991fb8a07533dfcbe1467774a6.pdf#page=7",
+    "estimate": false,
+    "note": ""
+  },
+  {
+    "id": "soup-pork",
+    "category": "side",
+    "name": "เกาเหลาหมู",
+    "calories": 163,
+    "unit": "ชาม",
+    "weight": "506 กรัม",
+    "method": "ต้ม / น้ำซุป",
+    "source": "กรมอนามัย — โครงการปริมาณสารอาหารในอาหารจานเดียว หน้า 7",
+    "url": "https://nutrition2.anamai.moph.go.th/web-upload/6x22caac0452648c8dd1f534819ba2f16c/m_document/32006/14552/file_download/b1e88d991fb8a07533dfcbe1467774a6.pdf#page=7",
+    "estimate": false,
+    "note": ""
+  },
+  {
+    "id": "kaeng-liang",
+    "category": "side",
+    "name": "แกงเลียง",
+    "calories": 119,
+    "unit": "ชาม",
+    "weight": "392 กรัม",
+    "method": "ต้ม",
+    "source": "กรมอนามัย — โครงการปริมาณสารอาหารในอาหารจานเดียว หน้า 7",
+    "url": "https://nutrition2.anamai.moph.go.th/web-upload/6x22caac0452648c8dd1f534819ba2f16c/m_document/32006/14552/file_download/b1e88d991fb8a07533dfcbe1467774a6.pdf#page=7",
+    "estimate": false,
+    "note": ""
+  },
+  {
+    "id": "larb-catfish",
+    "category": "side",
+    "name": "ลาบปลาดุก",
+    "calories": 167,
+    "unit": "จาน",
+    "weight": "109 กรัม",
+    "method": "ปรุงรสลาบ (วิธีละเอียดไม่ระบุ)",
+    "source": "กรมอนามัย — โครงการปริมาณสารอาหารในอาหารจานเดียว หน้า 7",
+    "url": "https://nutrition2.anamai.moph.go.th/web-upload/6x22caac0452648c8dd1f534819ba2f16c/m_document/32006/14552/file_download/b1e88d991fb8a07533dfcbe1467774a6.pdf#page=7",
+    "estimate": false,
+    "note": ""
+  },
+  {
+    "id": "pork-blood",
+    "category": "side",
+    "name": "ต้มเลือดหมู",
+    "calories": 216,
+    "unit": "ชาม",
+    "weight": "600 กรัม",
+    "method": "ต้ม",
+    "source": "กรมอนามัย — โครงการปริมาณสารอาหารในอาหารจานเดียว หน้า 7",
+    "url": "https://nutrition2.anamai.moph.go.th/web-upload/6x22caac0452648c8dd1f534819ba2f16c/m_document/32006/14552/file_download/b1e88d991fb8a07533dfcbe1467774a6.pdf#page=7",
+    "estimate": false,
+    "note": ""
+  },
+  {
+    "id": "mama-pork",
+    "category": "instant",
+    "name": "มาม่า รสหมูสับ",
+    "calories": 280,
+    "unit": "ซอง",
+    "weight": "60 กรัม",
+    "method": "รวมเครื่องปรุง; ไม่รวมอาหารเติม",
+    "source": "Lotus’s — ข้อมูลฉลาก",
+    "url": "https://ppe-shopping.lotuss.com/th/product/mama-minced-pork-flavour-instant-noodles-60g-x-10pcs-56995",
+    "estimate": false,
+    "note": ""
+  },
+  {
+    "id": "mama-shrimp",
+    "category": "instant",
+    "name": "มาม่า ต้มยำกุ้ง",
+    "calories": 260,
+    "unit": "ซอง",
+    "weight": "55 กรัม",
+    "method": "รวมเครื่องปรุง; ไม่รวมอาหารเติม",
+    "source": "Lotus’s — ข้อมูลฉลาก",
+    "url": "https://shopping.lotuss.com/th/product/mama-shrimp-tom-yum-flavour-instant-noodles-55g-x-10pcs-57010",
+    "estimate": false,
+    "note": ""
+  },
+  {
+    "id": "mama-cup",
+    "category": "instant",
+    "name": "มาม่าคัพ ต้มยำกุ้งน้ำข้น",
+    "calories": 270,
+    "unit": "ถ้วย",
+    "weight": "60 กรัม",
+    "method": "รวมเครื่องปรุง; ไม่รวมอาหารเติม",
+    "source": "Lotus’s — ข้อมูลฉลาก",
+    "url": "https://ppe-shopping.lotuss.com/th/product/mama-creamy-tom-yum-shrimp-flavour-instant-cup-noodles-60g-9110941",
+    "estimate": false,
+    "note": ""
+  },
+  {
+    "id": "banana",
+    "category": "fruit",
+    "name": "กล้วย (ขนาดกลาง)",
+    "calories": 110,
+    "unit": "ผล",
+    "weight": "126 กรัม ส่วนกินได้",
+    "method": "สด",
+    "source": "FDA Raw Fruits",
+    "url": "https://www.fda.gov/food/nutrition-food-labeling-and-critical-foods/raw-fruits-poster-text-version-accessible-version",
+    "estimate": false,
+    "note": ""
+  },
+  {
+    "id": "apple",
+    "category": "fruit",
+    "name": "แอปเปิล (ผลใหญ่)",
+    "calories": 130,
+    "unit": "ผล",
+    "weight": "242 กรัม ส่วนกินได้",
+    "method": "สด",
+    "source": "FDA Raw Fruits",
+    "url": "https://www.fda.gov/food/nutrition-food-labeling-and-critical-foods/raw-fruits-poster-text-version-accessible-version",
+    "estimate": false,
+    "note": ""
+  },
+  {
+    "id": "orange",
+    "category": "fruit",
+    "name": "ส้ม (ผลกลาง)",
+    "calories": 80,
+    "unit": "ผล",
+    "weight": "154 กรัม ส่วนกินได้",
+    "method": "สด",
+    "source": "FDA Raw Fruits",
+    "url": "https://www.fda.gov/food/nutrition-food-labeling-and-critical-foods/raw-fruits-poster-text-version-accessible-version",
+    "estimate": false,
+    "note": ""
+  },
+  {
+    "id": "grapes",
+    "category": "fruit",
+    "name": "องุ่น",
+    "calories": 90,
+    "unit": "ส่วน (¾ ถ้วย)",
+    "weight": "126 กรัม ส่วนกินได้",
+    "method": "สด",
+    "source": "FDA Raw Fruits",
+    "url": "https://www.fda.gov/food/nutrition-food-labeling-and-critical-foods/raw-fruits-poster-text-version-accessible-version",
+    "estimate": false,
+    "note": ""
+  },
+  {
+    "id": "pineapple",
+    "category": "fruit",
+    "name": "สับปะรด",
+    "calories": 50,
+    "unit": "ส่วน (2 แว่น)",
+    "weight": "112 กรัม ส่วนกินได้",
+    "method": "สด",
+    "source": "FDA Raw Fruits",
+    "url": "https://www.fda.gov/food/nutrition-food-labeling-and-critical-foods/raw-fruits-poster-text-version-accessible-version",
+    "estimate": false,
+    "note": ""
+  },
+  {
+    "id": "pear",
+    "category": "fruit",
+    "name": "ลูกแพร์",
+    "calories": 100,
+    "unit": "ผล",
+    "weight": "166 กรัม ส่วนกินได้",
+    "method": "สด",
+    "source": "FDA Raw Fruits",
+    "url": "https://www.fda.gov/food/nutrition-food-labeling-and-critical-foods/raw-fruits-poster-text-version-accessible-version",
+    "estimate": false,
+    "note": ""
+  },
+  {
+    "id": "cantaloupe",
+    "category": "fruit",
+    "name": "แคนตาลูป",
+    "calories": 50,
+    "unit": "ส่วน",
+    "weight": "134 กรัม ส่วนกินได้",
+    "method": "สด",
+    "source": "FDA Raw Fruits",
+    "url": "https://www.fda.gov/food/nutrition-food-labeling-and-critical-foods/raw-fruits-poster-text-version-accessible-version",
+    "estimate": false,
+    "note": ""
+  },
+  {
+    "id": "patongko",
+    "category": "snack",
+    "name": "ปาท่องโก๋",
+    "calories": 132,
+    "unit": "คู่",
+    "weight": "ประมาณ 30 กรัม",
+    "method": "ทอด",
+    "source": "กรมอนามัย — คุณค่าปาท่องโก๋และชาไทย",
+    "url": "https://multimedia.anamai.moph.go.th/news/020366/",
+    "estimate": true,
+    "note": ""
+  },
+  {
+    "id": "fried-banana",
+    "category": "snack",
+    "name": "กล้วยทอด",
+    "calories": 142,
+    "unit": "ส่วน",
+    "weight": "40 กรัม",
+    "method": "ชุบแป้งทอด",
+    "source": "กรมอนามัย — การศึกษาขนมขบเคี้ยว กลุ่มของทอด 138–146 kcal/40 g",
+    "url": "https://nutrition2.anamai.moph.go.th/th/research2/download?did=25210&id=78312&lang=th&mid=35886&mkey=m_document#page=5",
+    "estimate": true,
+    "note": "ใช้ค่ากลางของกลุ่ม ไม่ใช่ค่าตรวจวัดเฉพาะกล้วยทอด"
+  },
+  {
+    "id": "cola",
+    "category": "drink",
+    "name": "น้ำอัดลมโคล่าแบบมีน้ำตาล",
+    "calories": 42,
+    "unit": "ส่วน",
+    "weight": "100 มล. (น้ำหนักไม่ระบุ)",
+    "method": "พร้อมดื่ม",
+    "source": "Coca-Cola Cambodia — Original Taste 42 kcal/100 ml",
+    "url": "https://www.coca-cola.com/kh/en/brands/coca-cola",
+    "estimate": true,
+    "note": "ใช้สูตรต่างประเทศเป็นตัวแทน ตรวจฉลากไทยจริง"
+  },
+  {
+    "id": "water",
+    "category": "drink",
+    "name": "น้ำเปล่า",
+    "calories": 0,
+    "unit": "แก้ว",
+    "weight": "237 กรัม (ประมาณ 237 มล.)",
+    "method": "ไม่เติมน้ำตาล",
+    "source": "USDA Nutritive Value of Foods ตาราง 9 รายการ 51",
+    "url": "https://www.ars.usda.gov/is/np/NutritiveValueofFoods/NutritiveValueofFoods.pdf#page=22",
+    "estimate": false,
+    "note": ""
+  },
+  {
+    "id": "rice-porridge",
+    "category": "meal",
+    "name": "โจ๊กหมู",
+    "calories": 253,
+    "weight": "415 กรัม",
+    "method": "ต้ม",
+    "unit": "ชาม",
+    "source": "กรมสนับสนุนบริการสุขภาพ คู่มือ 3อ.2ส. หน้า 17",
+    "url": "https://hed.hss.moph.go.th/wp-content/uploads/2024/05/คู่มือการดูแลสุขภาพตามหลัก-3อ.2ส.-สำหรับแกนนำสุขภาพ.pdf#page=21",
+    "estimate": false,
+    "note": "ค่าจากสูตรตัวอย่าง"
+  },
+  {
+    "id": "rice-fried-pork",
+    "category": "meal",
+    "name": "ข้าวผัดหมูใส่ไข่",
+    "calories": 557,
+    "weight": "315 กรัม",
+    "method": "ผัด",
+    "unit": "จาน",
+    "source": "กรมสนับสนุนบริการสุขภาพ คู่มือ 3อ.2ส. หน้า 17",
+    "url": "https://hed.hss.moph.go.th/wp-content/uploads/2024/05/คู่มือการดูแลสุขภาพตามหลัก-3อ.2ส.-สำหรับแกนนำสุขภาพ.pdf#page=21",
+    "estimate": false,
+    "note": "ค่าจากสูตรตัวอย่าง"
+  },
+  {
+    "id": "rice-omelet",
+    "category": "meal",
+    "name": "ข้าวไข่เจียวหมูสับ",
+    "calories": 500,
+    "weight": "380 กรัม",
+    "method": "ทอดราดข้าว",
+    "unit": "จาน",
+    "source": "กรมสนับสนุนบริการสุขภาพ คู่มือ 3อ.2ส. หน้า 17",
+    "url": "https://hed.hss.moph.go.th/wp-content/uploads/2024/05/คู่มือการดูแลสุขภาพตามหลัก-3อ.2ส.-สำหรับแกนนำสุขภาพ.pdf#page=21",
+    "estimate": false,
+    "note": "ค่าจากสูตรตัวอย่าง"
+  },
+  {
+    "id": "rice-mok",
+    "category": "meal",
+    "name": "ข้าวหมกไก่",
+    "calories": 535,
+    "weight": "316 กรัม",
+    "method": "หุงกับไก่และเครื่องเทศ",
+    "unit": "จาน",
+    "source": "กรมสนับสนุนบริการสุขภาพ คู่มือ 3อ.2ส. หน้า 17",
+    "url": "https://hed.hss.moph.go.th/wp-content/uploads/2024/05/คู่มือการดูแลสุขภาพตามหลัก-3อ.2ส.-สำหรับแกนนำสุขภาพ.pdf#page=21",
+    "estimate": false,
+    "note": "ค่าจากสูตรตัวอย่าง"
+  },
+  {
+    "id": "rice-yam",
+    "category": "meal",
+    "name": "ข้าวยำปักษ์ใต้",
+    "calories": 248,
+    "weight": "189 กรัม",
+    "method": "คลุกปรุงรส",
+    "unit": "จาน",
+    "source": "กรมสนับสนุนบริการสุขภาพ คู่มือ 3อ.2ส. หน้า 17",
+    "url": "https://hed.hss.moph.go.th/wp-content/uploads/2024/05/คู่มือการดูแลสุขภาพตามหลัก-3อ.2ส.-สำหรับแกนนำสุขภาพ.pdf#page=21",
+    "estimate": false,
+    "note": "ค่าจากสูตรตัวอย่าง"
+  },
+  {
+    "id": "padthai",
+    "category": "noodle",
+    "name": "ผัดไทยใส่ไข่",
+    "calories": 578,
+    "weight": "244 กรัม",
+    "method": "ผัด",
+    "unit": "จาน",
+    "source": "กรมสนับสนุนบริการสุขภาพ คู่มือ 3อ.2ส. หน้า 17",
+    "url": "https://hed.hss.moph.go.th/wp-content/uploads/2024/05/คู่มือการดูแลสุขภาพตามหลัก-3อ.2ส.-สำหรับแกนนำสุขภาพ.pdf#page=21",
+    "estimate": false,
+    "note": "ค่าจากสูตรตัวอย่าง"
+  },
+  {
+    "id": "padseeew",
+    "category": "noodle",
+    "name": "ผัดซีอิ๊วใส่ไข่",
+    "calories": 679,
+    "weight": "350 กรัม",
+    "method": "ผัด",
+    "unit": "จาน",
+    "source": "กรมสนับสนุนบริการสุขภาพ คู่มือ 3อ.2ส. หน้า 17",
+    "url": "https://hed.hss.moph.go.th/wp-content/uploads/2024/05/คู่มือการดูแลสุขภาพตามหลัก-3อ.2ส.-สำหรับแกนนำสุขภาพ.pdf#page=21",
+    "estimate": false,
+    "note": "ค่าจากสูตรตัวอย่าง"
+  },
+  {
+    "id": "radna",
+    "category": "noodle",
+    "name": "ราดหน้าหมู",
+    "calories": 397,
+    "weight": "354 กรัม",
+    "method": "ผัดเส้นและราดน้ำ",
+    "unit": "จาน",
+    "source": "กรมสนับสนุนบริการสุขภาพ คู่มือ 3อ.2ส. หน้า 17",
+    "url": "https://hed.hss.moph.go.th/wp-content/uploads/2024/05/คู่มือการดูแลสุขภาพตามหลัก-3อ.2ส.-สำหรับแกนนำสุขภาพ.pdf#page=21",
+    "estimate": false,
+    "note": "ค่าจากสูตรตัวอย่าง"
+  },
+  {
+    "id": "rice-pork-leg",
+    "category": "meal",
+    "name": "ข้าวขาหมู",
+    "calories": 438,
+    "weight": "289 กรัม",
+    "method": "ตุ๋นราดข้าว",
+    "unit": "จาน",
+    "source": "กรมสนับสนุนบริการสุขภาพ คู่มือ 3อ.2ส. หน้า 17",
+    "url": "https://hed.hss.moph.go.th/wp-content/uploads/2024/05/คู่มือการดูแลสุขภาพตามหลัก-3อ.2ส.-สำหรับแกนนำสุขภาพ.pdf#page=21",
+    "estimate": false,
+    "note": "ค่าจากสูตรตัวอย่าง"
+  }
 ];
-const categories = [{id:'noodle',name:'ก๋วยเตี๋ยว',detail:'เลือกเมนูและชนิดเส้น'},{id:'egg',name:'ไข่',detail:'ต้ม / เจียว / ดาว'},{id:'rice',name:'ข้าว',detail:'ข้าวสวย'},{id:'meat',name:'เนื้อสัตว์',detail:'ไก่สับสุก'},{id:'instant',name:'บะหมี่กึ่งสำเร็จรูป',detail:'มาม่าแบบซอง'}];
+const categories = [{"id":"rice","name":"ข้าว"},{"id":"noodle","name":"ก๋วยเตี๋ยว"},{"id":"egg","name":"ไข่"},{"id":"chicken","name":"ไก่"},{"id":"meat","name":"เนื้อสัตว์"},{"id":"meal","name":"อาหารจานเดียว"},{"id":"side","name":"กับข้าว"},{"id":"instant","name":"บะหมี่กึ่งสำเร็จรูป"},{"id":"fruit","name":"ผลไม้"},{"id":"snack","name":"ขนมและของทอด"},{"id":"drink","name":"เครื่องดื่ม"}];
 const activities = {
  sedentary:{name:'นั่งเป็นส่วนใหญ่ / เคลื่อนไหวน้อย',factor:1.2,legacy:2470},
  mixed:{name:'นั่งสลับเดินทั่วไป / กิจกรรมเบา',factor:1.375},
@@ -203,6 +909,21 @@ function snapshot(date){
 
 const storageKey = 'caltracker-v1';
 let selectedFood = null;
+const prefsKey='caltracker-food-prefs-v1';
+const emptyPrefs=()=>({custom:[],favorites:[],counts:{}});
+function validatePrefs(p){
+ if(!p||typeof p!=='object'||!Array.isArray(p.custom)||!Array.isArray(p.favorites)||!p.counts||typeof p.counts!=='object'||Array.isArray(p.counts))throw Error('invalid food preferences');
+ const validText=(v,max)=>typeof v==='string'&&v.trim().length>0&&v.length<=max;
+ const ids=new Set(foods.map(f=>f.id));
+ const custom=p.custom.map(f=>{
+  if(!f||typeof f.id!=='string'||!/^custom-[a-zA-Z0-9-]+$/.test(f.id)||ids.has(f.id)||!validText(f.name,100)||!validText(f.unit,40)||!validText(f.weight,80)||!Number.isFinite(f.calories)||f.calories<0)throw Error('invalid custom');
+  ids.add(f.id);return {id:f.id,category:'custom',name:f.name,unit:f.unit,weight:f.weight,calories:f.calories,method:'ผู้ใช้ระบุ',source:'ผู้ใช้ระบุเอง',url:'',estimate:true,note:''};
+ });
+ if(!p.favorites.every(id=>typeof id==='string'&&ids.has(id)))throw Error('invalid favorite');
+ const counts={};for(const [id,n] of Object.entries(p.counts)){if(!ids.has(id)||!Number.isSafeInteger(n)||n<0)throw Error('invalid count');counts[id]=n;}
+ return {custom,favorites:[...new Set(p.favorites)],counts};
+}
+let prefs=emptyPrefs();
 let records = {};
 const $ = id => document.getElementById(id);
 
@@ -248,6 +969,8 @@ try {
  if(validGoal(e.goalSettings))goalSettings=e.goalSettings;
  for(const [d,v] of Object.entries(e.energyRecords||{}))if(/^\d{4}-\d{2}-\d{2}$/.test(d)&&validEnergy(v))energyRecords[d]=v;
 } catch(error){storageWarning();}
+try{const raw=localStorage.getItem(prefsKey);if(raw)prefs=validatePrefs(JSON.parse(raw));}catch(error){storageWarning();}
+function savePrefs(){try{localStorage.setItem(prefsKey,JSON.stringify(prefs));return true;}catch(error){storageWarning();return false;}}
 function save() {
     try { localStorage.setItem(storageKey, JSON.stringify(records)); localStorage.setItem(activityKey, JSON.stringify(activityRecords)); localStorage.setItem(energyKey,JSON.stringify({profile,goalSettings,energyRecords})); }
     catch (error) { storageWarning(); }
@@ -292,46 +1015,53 @@ function makeButton(food, onClick) {
     const detail=document.createElement('span'); detail.className='food-detail'; detail.textContent=food.detail || (food.calories+' kcal / '+food.unit); button.append(detail);
     button.addEventListener('click',onClick); return button;
 }
-function clearSelection(){
-    selectedFood=null; $('selectedFood').textContent='ยังไม่ได้เลือกอาหาร'; $('unit').textContent=''; $('portionCalories').value=''; $('message').textContent=''; updatePreview();
+let foodFilter='all',categoryFilter=null;
+function allCatalog(){return [...foods,...prefs.custom];}
+function visibleFoods(){
+ const q=$('foodSearch').value.trim().toLocaleLowerCase('th');
+ let list=allCatalog().filter(f=>(!categoryFilter||f.category===categoryFilter)&&(!q||f.name.toLocaleLowerCase('th').includes(q)));
+ if(foodFilter==='favorite')list=list.filter(f=>prefs.favorites.includes(f.id));
+ if(foodFilter==='frequent')list=list.filter(f=>(prefs.counts[f.id]||0)>0).sort((a,b)=>(prefs.counts[b.id]||0)-(prefs.counts[a.id]||0));
+ if(foodFilter==='custom')list=list.filter(f=>f.category==='custom');
+ return list;
 }
-function selectCategory(id){
-    clearSelection(); $('categoryPanel').hidden=false; $('noodlePanel').hidden=true; $('foodButtons').replaceChildren();
-    $('categoryTitle').textContent='เลือกเมนู · '+categories.find(c=>c.id===id).name;
-    [...$('categoryButtons').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(categories[i].id===id)));
-    if(id==='noodle'){
-        const button=makeButton({name:'ก๋วยเตี๋ยวเนื้อน้ำข้น',detail:'เลือกชนิดเส้น'},()=>{$('noodlePanel').hidden=false; updateNoodle();}); $('foodButtons').append(button);
-    }else{
-        foods.filter(f=>f.category===id).forEach((food,i)=>$('foodButtons').append(makeButton(food,()=>selectFood(food,i))));
-    }
+function renderCatalog(){
+ $('categoryPanel').hidden=false;$('foodButtons').replaceChildren();
+ $('categoryTitle').textContent='รายการอาหาร ('+visibleFoods().length+')';
+ for(const [id,mode] of [['allFoods','all'],['favoriteFoods','favorite'],['frequentFoods','frequent'],['ownFoods','custom']])$(id).setAttribute('aria-pressed',String(foodFilter===mode&&!categoryFilter));
+ [...$('categoryButtons').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(categories[i].id===categoryFilter)));
+ for(const f of visibleFoods()){
+  const wrap=document.createElement('div');wrap.className='food-card';
+  const button=makeButton({...f,detail:(f.estimate?'≈ ':'')+f.calories+' kcal / '+f.unit+' · '+f.weight},()=>selectFood(f));
+  button.setAttribute('aria-pressed',String(selectedFood?.id===f.id));
+  const star=document.createElement('button');star.type='button';star.textContent=prefs.favorites.includes(f.id)?'★':'☆';star.setAttribute('aria-label','อาหารโปรด '+f.name);star.setAttribute('aria-pressed',String(prefs.favorites.includes(f.id)));
+  star.addEventListener('click',()=>{const i=prefs.favorites.indexOf(f.id);if(i>=0)prefs.favorites.splice(i,1);else prefs.favorites.push(f.id);savePrefs();renderCatalog();});
+  wrap.append(button,star);$('foodButtons').append(wrap);
+ }
+ if(!visibleFoods().length)$('foodButtons').textContent='ไม่พบอาหาร';
 }
-categories.forEach(c=>$('categoryButtons').append(makeButton(c,()=>selectCategory(c.id))));
-function updateNoodle(){
-    const type=$('noodleType').value;
-    const names={small:'เส้นเล็ก',wide:'เส้นใหญ่',instant:'เส้นมาม่า'};
-    selectFood({name:'ก๋วยเตี๋ยวเนื้อน้ำข้น · '+names[type],calories:type==='instant'?370:312,unit:'ชาม',note:'ค่าประมาณตามส่วนประกอบ สามารถแก้ไขได้'},0);
-}
-$('noodleType').addEventListener('change',updateNoodle);
-function selectFood(food,index=-1){
-    selectedFood=food;
-    $('selectedFood').textContent='เลือก: '+food.name+' · '+food.calories+' kcal / '+food.unit+(food.note?' · '+food.note:'');
-    $('unit').textContent='('+food.unit+')'; $('message').textContent=''; $('portionCalories').value=food.calories;
-    [...$('foodButtons').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index))); updatePreview();
+function selectCategory(id){foodFilter='all';categoryFilter=id;$('foodSearch').value='';renderCatalog();}
+categories.forEach(c=>$('categoryButtons').append(makeButton({...c,detail:'เลือกเมนู'},()=>selectCategory(c.id))));
+for(const [id,mode] of [['allFoods','all'],['favoriteFoods','favorite'],['frequentFoods','frequent'],['ownFoods','custom']])$(id).addEventListener('click',()=>{foodFilter=mode;categoryFilter=null;$('foodSearch').value='';renderCatalog();});
+$('foodSearch').addEventListener('input',()=>{foodFilter='all';categoryFilter=null;renderCatalog();});
+function selectFood(food){
+ selectedFood=food;
+ $('selectedFood').textContent='เลือก: '+food.name+' · '+(food.estimate?'ค่าประมาณ ':'')+food.calories+' kcal / '+food.unit+' · '+food.weight+' · '+food.method+(food.note?' · '+food.note:'');
+ const source=$('selectedSource');source.replaceChildren();source.textContent='ที่มา: ';
+ if(food.url){const link=document.createElement('a');link.href=food.url;link.textContent=food.source;link.target='_blank';link.rel='noopener noreferrer';source.append(link);}else source.append(food.source);
+ $('unit').textContent='('+food.unit+')';$('message').textContent='';$('portionCalories').value=food.calories;renderCatalog();updatePreview();
 }
 function updatePreview(){
     const amount=$('amount').valueAsNumber, cal=$('portionCalories').valueAsNumber;
     $('preview').textContent=selectedFood && Number.isFinite(amount) && amount>0 && Number.isFinite(cal) && cal>=0 ? 'รายการนี้: '+format(amount*cal)+' kcal' : '';
 }
 $('amount').addEventListener('input',updatePreview); $('portionCalories').addEventListener('input',updatePreview);
-$('customButton').addEventListener('click', () => {
-    const name = $('customName').value.trim();
-    const calories = $('customCalories').valueAsNumber;
-    if (!name || !Number.isFinite(calories) || calories < 0) {
-        $('message').textContent = 'กรอกชื่ออาหารและแคลอรี่ต่อหน่วยที่ไม่ติดลบ';
-        return;
-    }
-    $('categoryPanel').hidden=true; [...$('categoryButtons').children].forEach(b=>b.setAttribute('aria-pressed','false')); selectFood({name, calories, unit: 'หน่วย'});
-    $('customDetails').open = false;
+$('customButton').addEventListener('click',()=>{
+ const name=$('customName').value.trim(),unit=$('customUnit').value.trim(),weight=$('customWeight').value.trim()||'ไม่ระบุ',calories=$('customCalories').valueAsNumber;
+ if(!name||name.length>100||!unit||unit.length>40||weight.length>80||!Number.isFinite(calories)||calories<0){$('message').textContent='กรอกชื่อ หน่วย และพลังงานที่ไม่ติดลบ';return;}
+ const existing=prefs.custom.find(f=>f.name===name&&f.unit===unit&&f.weight===weight&&f.calories===calories);
+ const food=existing||{id:'custom-'+(globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)),category:'custom',name,unit,weight,calories,method:'ผู้ใช้ระบุ',source:'ผู้ใช้ระบุเอง',url:'',estimate:true,note:''};
+ if(!existing)prefs.custom.push(food);savePrefs();foodFilter='custom';categoryFilter=null;$('foodSearch').value='';selectFood(food);$('customDetails').open=false;
 });
 function calculate() {
     if (!selectedFood) { $('message').textContent = 'กรุณาเลือกอาหารก่อน'; return; }
@@ -343,6 +1073,7 @@ function calculate() {
     if (!Number.isFinite(total) || !Number.isFinite(total + dayTotal(currentDay))) { $('message').textContent = 'จำนวนสูงเกินกว่าจะคำนวณได้'; return; }
     if (!records[currentDay]) records[currentDay] = [];
     records[currentDay].push({...selectedFood, calories, amount, total});
+    if(selectedFood.id){prefs.counts[selectedFood.id]=Math.min(Number.MAX_SAFE_INTEGER,(prefs.counts[selectedFood.id]||0)+1);savePrefs();renderCatalog();}
     if(!Object.hasOwn(energyRecords,currentDay) && !Object.hasOwn(activityRecords,currentDay))snapshot(currentDay);
     save();
     render();
@@ -356,12 +1087,22 @@ function dayTotal(day) {
     return (records[day] || []).reduce((sum, item) => sum + item.total, 0);
 }
 function format(n) { return n.toLocaleString('en-US', {maximumFractionDigits: 2}); }
-function getStatus(total, date) {
-    const limit=goalFor(date);
-    if (limit!==null && total > limit) return {color:'high',text:'เกินเกณฑ์ '+format(total-limit)+' kcal',short:'+'+format(total-limit)};
-    if (total < 1500) return {color:'low',text:'ยอดที่บันทึกต่ำกว่า 1,500 อยู่ '+format(1500-total)+' kcal',short:'ต่ำกว่า '+format(1500-total)};
-    return limit===null?{color:'',text:'ยังไม่ได้ตั้งเป้าหมายการกิน',short:'—'}:{color:'normal',text:'ไม่เกินเป้าหมายที่ตั้งไว้',short:'ในช่วง'};
+function energyStatus(total,goal,hasFood){
+ if(!hasFood)return {color:'neutral',text:'ยังไม่ได้บันทึกอาหาร',short:'ไม่มีอาหาร',percent:null};
+ if(!Number.isFinite(goal)||goal<=0)return {color:'neutral',text:'ยังไม่ได้ตั้งเป้าหมายการกิน',short:'ไม่มีเป้าหมาย',percent:null};
+ const percent=total/goal*100;
+ if(total>goal)return {color:'high',text:'เกินเป้าหมาย '+format(total-goal)+' kcal',short:'+'+format(total-goal),percent};
+ if(total>=goal*0.9)return {color:'normal',text:'อยู่ในช่วงเป้าหมาย',short:'ในช่วง',percent};
+ return {color:'low',text:'ยังไม่ถึงเป้าหมาย — เหลืออีก '+format(goal-total)+' kcal',short:'เหลือ '+format(goal-total),percent};
 }
+function getStatus(total,date){return energyStatus(total,goalFor(date),Boolean(records[date]?.length));}
+function showProgress(id,status){
+ const bar=$(id),fill=bar.firstElementChild, label=$(id+'Label');
+ const p=status.percent;fill.style.width=(p===null?0:Math.min(100,p))+'%';fill.className=status.color;
+ label.textContent=p===null?'—':format(p)+'% ของเป้าหมาย';label.className='progress-label '+status.color;
+ if(p===null){bar.removeAttribute('aria-valuenow');bar.setAttribute('aria-valuetext',status.text);}else{bar.setAttribute('aria-valuenow',String(Math.min(100,p)));bar.setAttribute('aria-valuetext',label.textContent);}
+}
+function pairedEnergy(rows){let intake=0,goal=0,count=0;for(const row of rows){if(!row.future&&row.food&&Number.isFinite(row.goal)&&row.goal>0){intake+=row.total;goal+=row.goal;count++;}}return {intake,goal,count};}
 function dateAdd(day,n){ const d=new Date(day+'T12:00:00'); d.setDate(d.getDate()+n); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function weekStart(day){ const d=new Date(day+'T12:00:00'); return dateAdd(day,-((d.getDay()+6)%7)); }
 let weekDay=currentDay;
@@ -371,20 +1112,24 @@ const hasFood=d=>Boolean(records[d]?.length);
 function renderWeek(){
     const start=weekStart(weekDay), end=dateAdd(start,6); $('weekRange').textContent=thaiDate(start)+' – '+thaiDate(end);
     $('nextWeek').disabled=dateAdd(start,7)>today();
-    let intake=0,burn=0,days=0,activityDays=0,paired=0,balance=0,goals=0,goalDays=0,goalPaired=0,goalDiff=0; $('weekRows').replaceChildren();
+    let intake=0,burn=0,days=0,activityDays=0,paired=0,balance=0,goals=0,goalDays=0,goalPaired=0,goalDiff=0; const comparisonRows=[]; $('weekRows').replaceChildren();
     for(let i=0;i<7;i++){
         const day=dateAdd(start,i), food=hasFood(day), activity=activityFor(day), total=dayTotal(day), future=day>today(), goal=goalFor(day);
+        comparisonRows.push({future,food,total,goal});
         if(!future&&goal!==null){goals+=goal;goalDays++;if(food){goalPaired++;goalDiff+=total-goal;}}
         if(!future){if(food){intake+=total;days++;} if(activity){burn+=activity.calories;activityDays++;} if(food&&activity){balance+=total-activity.calories;paired++;}}
         const tr=document.createElement('tr');
         const vals=[dayNames[i]+' '+thaiDate(day).slice(0,5),food&&!future?format(total):'—',activity&&!future?format(activity.calories):'—',goal!==null&&!future?format(goal):'—',food&&activity&&!future?signed(total-activity.calories):'—'];
-        vals.forEach((v,j)=>{ const td=document.createElement('td');td.textContent=v;if(j===1&&food&&!future&&goal!==null){const bar=document.createElement('div');bar.className='bar';const fill=document.createElement('span');fill.style.width=Math.min(100,total/goal*100)+'%';if(total>goal)fill.className='high';bar.append(fill);td.append(bar);}if(j===4&&food&&activity&&!future&&total>activity.calories)td.className='high';tr.append(td); });
+        vals.forEach((v,j)=>{ const td=document.createElement('td');td.textContent=v;if(j===1&&!future){const dayStatus=energyStatus(total,goal,food);td.className=dayStatus.color;const dayLabel=document.createElement('small');dayLabel.style.display='block';dayLabel.textContent=dayStatus.text;td.append(dayLabel);}if(j===1&&food&&!future&&goal!==null){const bar=document.createElement('div');bar.className='bar';const fill=document.createElement('span');fill.style.width=Math.min(100,total/goal*100)+'%';const status=energyStatus(total,goal,true);fill.className=status.color;bar.append(fill);td.append(bar);const label=document.createElement('small');label.className=status.color;label.textContent=format(status.percent)+'%';td.append(label);}if(j===4&&food&&activity&&!future&&total>activity.calories)td.className='high';tr.append(td); });
         const td=document.createElement('td');const b=document.createElement('button');b.type='button';b.textContent='ดู';b.disabled=future;b.addEventListener('click',()=>changeDay(day));td.append(b);tr.append(td);$('weekRows').append(tr);
     }
     $('weekIntake').textContent=days?format(intake)+' kcal':'—'; $('weekCount').textContent=days+' / 7 วันที่มีอาหาร';
     $('weekAverage').textContent=days?format(intake/days)+' kcal':'—'; $('weekBurn').textContent=activityDays?format(burn)+' kcal':'—';$('weekActivityCount').textContent=activityDays+' / 7 วันที่เลือกกิจกรรม';
     $('weekGoal').textContent=goalDays?format(goals)+' kcal':'—';$('weekGoalCount').textContent=goalDays+' / 7 วันที่มีเป้าหมาย';
     $('weekGoalDiff').textContent=goalPaired?signed(goalDiff)+' kcal':'—';$('weekGoalDiff').className=goalPaired&&goalDiff>0?'high':'';$('weekGoalPaired').textContent=goalPaired+' / 7 วันที่มีอาหารและเป้าหมาย';
+    const cmp=pairedEnergy(comparisonRows), ws=energyStatus(cmp.intake,cmp.goal,cmp.count>0);
+    $('weeklyStatus').textContent=cmp.count?ws.text+' · '+format(cmp.intake)+' / '+format(cmp.goal)+' kcal ('+cmp.count+' วัน)':'ยังไม่มีวันที่มีทั้งอาหารและเป้าหมาย';$('weeklyStatus').className=ws.color;showProgress('weeklyProgress',ws);
+    $('weekGoalDiff').className=ws.color;
     $('weekBalance').textContent=paired?signed(balance)+' kcal':'—';$('weekBalance').className=paired&&balance>0?'high':'';$('weekPaired').textContent=paired+' / 7 วันที่มีข้อมูลทั้งสอง';
 }
 $('prevWeek').addEventListener('click',()=>{weekDay=dateAdd(weekStart(weekDay),-7);renderWeek();});
@@ -405,9 +1150,9 @@ function render() {
     $('goalDifference').textContent=goal!==null&&items.length?'ส่วนต่างจากเป้าหมายการกิน: '+signed(total-goal)+' kcal':'';
 
     $('result').textContent = format(total) + ' kcal';
-    $('result').className = 'total ' + (items.length?status.color:'');
-    $('status').textContent = items.length ? status.text : 'ยังไม่มีรายการอาหาร';
-    $('status').className = items.length ? status.color : '';
+    $('result').className = 'total ' + status.color;
+    $('status').textContent = status.text;
+    $('status').className = status.color;showProgress('dailyProgress',status);
     $('entries').replaceChildren();
     if (!items.length) $('entries').textContent = 'ยังไม่มีรายการ';
     items.forEach((item, i) => {
@@ -450,14 +1195,14 @@ $('resetButton').addEventListener('click', () => {
 });
 // สำรองและย้ายข้อมูลข้ามเบราว์เซอร์แบบไฟล์ JSON
 $('exportButton').addEventListener('click',()=>{
-    const url=URL.createObjectURL(new Blob([JSON.stringify({version:3,records,activities:activityRecords,profile,goalSettings,energyRecords},null,2)],{type:'application/json'}));
+    const url=URL.createObjectURL(new Blob([JSON.stringify({version:4,records,activities:activityRecords,profile,goalSettings,energyRecords,foodPrefs:prefs},null,2)],{type:'application/json'}));
     const a=document.createElement('a');a.href=url;a.download='CalTracker-backup-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$('backupMessage').textContent='สร้างไฟล์สำรองแล้ว';
 });
 $('importButton').addEventListener('click',()=>$('importFile').click());
 $('importFile').addEventListener('change',async()=>{
     const file=$('importFile').files[0];if(!file)return;
     try{
-        const data=JSON.parse(await file.text());const source=data.records, acts=data.activities||{};
+        const data=JSON.parse(await file.text());const nextPrefs=data.foodPrefs===undefined?null:validatePrefs(data.foodPrefs);const source=data.records, acts=data.activities||{};
         if(!source||typeof source!=='object'||Array.isArray(source)||!acts||typeof acts!=='object'||Array.isArray(acts))throw Error('invalid');
         const nextRecords={},nextActivities={};
         const validDate=d=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&!Number.isNaN(new Date(d+'T12:00:00').getTime())&&dateAdd(d,0)===d&&d<=today();
@@ -471,9 +1216,9 @@ $('importFile').addEventListener('change',async()=>{
         const rawEnergy=data.energyRecords??{};
         if(typeof rawEnergy!=='object'||Array.isArray(rawEnergy))throw Error('invalid energy');
         for(const [d,e] of Object.entries(rawEnergy)){if(!validDate(d)||!validEnergy(e))throw Error('invalid energy');nextEnergy[d]=e;}
-        if(!confirm('นำเข้าข้อมูลจากไฟล์นี้? ประวัติ โปรไฟล์ และเป้าหมายปัจจุบันจะถูกแทนที่ทั้งหมด ควรสำรองก่อน'))return;
+        if(!confirm('นำเข้าข้อมูลจากไฟล์นี้? ประวัติ โปรไฟล์ และเป้าหมายจะถูกแทนที่ รวมถึงอาหารโปรดและอาหารของฉันถ้ามีในไฟล์ ควรสำรองก่อน'))return;
         profile=nextProfile;goalSettings=nextGoal;energyRecords=nextEnergy;syncProfileInputs();
-        records=nextRecords;activityRecords=nextActivities;save();render();$('backupMessage').textContent='นำเข้าข้อมูลสำเร็จ';
+        records=nextRecords;activityRecords=nextActivities;if(nextPrefs){prefs=nextPrefs;savePrefs();selectedFood=null;$('selectedFood').textContent='ยังไม่ได้เลือกอาหาร';$('selectedSource').replaceChildren();$('unit').textContent='';$('portionCalories').value='';updatePreview();}save();renderCatalog();render();$('backupMessage').textContent='นำเข้าข้อมูลสำเร็จ';
     }catch(e){$('backupMessage').textContent='ไฟล์ไม่ถูกต้อง จึงยังไม่ได้เปลี่ยนข้อมูล';}finally{$('importFile').value='';}
 });
 // หากเปิดเว็บค้างข้ามวัน ให้เปลี่ยนไปวันใหม่เมื่อเดิมกำลังดูวันนี้
@@ -486,7 +1231,7 @@ setInterval(() => {
         lastToday = now;
     }
 }, 1000);
-render();
+renderCatalog();render();
 </script>
 <script>
 // PWA: install prompt, network status, and offline support.

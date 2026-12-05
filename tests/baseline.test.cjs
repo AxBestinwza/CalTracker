@@ -80,8 +80,37 @@ test('daily sum, status thresholds and Monday-based week boundaries', () => {
   run("records['2026-12-01']=[{total:80},{total:156}]; goalSettings={mode:'daily',value:2000}; snapshot('2026-12-01')");
   assert.equal(run("dayTotal('2026-12-01')"),236);
   assert.equal(run("getStatus(2100,'2026-12-01').color"),'high');
-  assert.equal(run("getStatus(1500,'2026-12-01').color"),'normal');
-  assert.equal(run("getStatus(1499,'2026-12-01').color"),'low');
+  assert.equal(run("getStatus(1800,'2026-12-01').color"),'normal');
+  assert.equal(run("getStatus(1799,'2026-12-01').color"),'low');
   assert.equal(run("weekStart('2026-12-06')"),'2026-11-30');
   assert.equal(run("dateAdd('2026-12-31',1)"),'2027-01-01');
+});
+
+test('goal status boundary values and missing data', () => {
+ const run=context();
+ for(const [total,goal,food,color] of [[0,2000,false,'neutral'],[100,null,true,'neutral'],[0,2000,true,'low'],[1799.99,2000,true,'low'],[1800,2000,true,'normal'],[2000,2000,true,'normal'],[2000.01,2000,true,'high']])assert.equal(run(`energyStatus(${total},${goal},${food}).color`),color);
+ assert.equal(run('energyStatus(1900,2000,true).percent'),95);
+});
+test('weekly status uses paired days only and excludes future',()=>{
+ const run=context();
+ const v=JSON.parse(run("JSON.stringify(pairedEnergy([{food:true,total:1800,goal:2000},{food:false,total:0,goal:2000},{food:true,total:500,goal:null},{future:true,food:true,total:1000,goal:2000}]))"));
+ assert.deepEqual(v,{intake:1800,goal:2000,count:1});
+});
+test('catalog has unique IDs, all 11 categories, portions and provenance',()=>{
+ const run=context();const f=JSON.parse(run('JSON.stringify(foods)'));const c=JSON.parse(run('JSON.stringify(categories)'));
+ assert.equal(c.length,11);assert.equal(new Set(f.map(x=>x.id)).size,f.length);assert.equal(f.length,56);
+ for(const row of f){assert.ok(c.some(x=>x.id===row.category));assert.ok(Number.isFinite(row.calories)&&row.calories>=0);for(const k of ['unit','weight','method','source'])assert.ok(row[k]);assert.ok(typeof row.estimate==='boolean');assert.match(row.url,/^https:\/\//);}
+ for(const cat of c)assert.ok(f.some(x=>x.category===cat.id));
+});
+test('custom preferences validation and legacy backup compatibility',()=>{
+ const run=context();
+ const start=source.indexOf("const prefsKey="),end=source.indexOf("let records = {};",start);
+ assert.ok(start>=0&&end>start);run(source.slice(start,end));
+ assert.equal(run("validatePrefs({custom:[],favorites:['rice-white'],counts:{'rice-white':2}}).counts['rice-white']"),2);
+ assert.throws(()=>run("validatePrefs({custom:[],favorites:['unknown'],counts:{}})"));
+ assert.throws(()=>run("validatePrefs({custom:[],favorites:[],counts:{'rice-white':-1}})"));
+ const custom={id:'custom-test',name:'อาหารทดสอบ',unit:'ชิ้น',weight:'30 กรัม',calories:12.5};
+ const p=JSON.parse(run("JSON.stringify(validatePrefs("+JSON.stringify({custom:[custom],favorites:["custom-test"],counts:{"custom-test":1}})+"))"));
+ assert.equal(p.custom[0].calories,12.5);assert.equal(p.custom[0].category,'custom');
+ assert.ok(source.includes('data.foodPrefs===undefined?null:validatePrefs(data.foodPrefs)'));
 });
