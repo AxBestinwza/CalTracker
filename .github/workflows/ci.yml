@@ -6,6 +6,7 @@ on:
       - 'feature/**'
       - 'fix/**'
       - 'hotfix/**'
+      - 'staging/**'
   pull_request:
     branches: [develop, main]
   workflow_dispatch:
@@ -37,3 +38,22 @@ jobs:
           trap 'kill "$server" || true' EXIT
           for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8000/ -o /dev/null && break; sleep 1; done
           node tests/browser-smoke.cjs
+
+  staging-package:
+    if: startsWith(github.ref, 'refs/heads/staging/')
+    needs: [baseline, browser]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node scripts/build-staging.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: caltracker-staging-v0.5.0
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30

@@ -11,14 +11,19 @@ async function run(browser, mobile){
   if(localStorage.getItem('qa-seeded'))return;
   const d=new Date();d.setDate(d.getDate()-1);
   const date=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-  localStorage.setItem('caltracker-v1',JSON.stringify({[date]:[{name:'อาหารเดิม',unit:'จาน',calories:123.45,amount:2,total:246.9}]}));
-  localStorage.setItem('caltracker-activity-v1','{}');
-  localStorage.setItem('caltracker-energy-v1',JSON.stringify({profile:{age:30,weight:80,height:180,sex:'male'},goalSettings:{mode:'auto',value:null},energyRecords:{}}));
+  localStorage.setItem('caltracker-staging-v1',JSON.stringify({[date]:[{name:'อาหารเดิม',unit:'จาน',calories:123.45,amount:2,total:246.9}]}));
+  localStorage.setItem('caltracker-staging-activity-v1','{}');
+  localStorage.setItem('caltracker-staging-energy-v1',JSON.stringify({profile:{age:30,weight:80,height:180,sex:'male'},goalSettings:{mode:'auto',value:null},energyRecords:{}}));
+  localStorage.setItem('caltracker-v1','production-sentinel');
+  localStorage.setItem('caltracker-activity-v1','production-activity-sentinel');
+  localStorage.setItem('caltracker-energy-v1','production-energy-sentinel');
+  localStorage.setItem('caltracker-food-prefs-v1','production-prefs-sentinel');
   localStorage.setItem('qa-seeded','1');
  });
  try{
  await page.goto(url);
  assert.match(await page.locator('.subtitle').innerText(),/v0\.5\.0/);
+ assert.match(await page.locator('h1').innerText(),/Staging/);
  assert.equal(await page.locator('#profileWeight').inputValue(),'80');
  assert.match(await page.locator('#status').innerText(),/ยังไม่ได้บันทึกอาหาร/);
  await page.locator('#goalMode').selectOption('daily');
@@ -57,7 +62,7 @@ async function run(browser, mobile){
  await page.locator('#favoriteFoods').click();
  assert.match(await page.locator('#foodButtons').innerText(),/ข้าวสวย/);
  assert.match(await page.locator('#result').innerText(),/2,001/);
- const stored=await page.evaluate(()=>JSON.parse(localStorage.getItem('caltracker-v1')));
+ const stored=await page.evaluate(()=>JSON.parse(localStorage.getItem('caltracker-staging-v1')));
  assert.ok(Object.values(stored).flat().some(x=>x.name==='อาหารเดิม'&&x.total===246.9&&x.calories===123.45));
  const downloadPromise=page.waitForEvent('download');
  await page.locator('#exportButton').click();
@@ -81,8 +86,10 @@ async function run(browser, mobile){
  await page.locator('#foodSearch').fill('ผัดไทย');
  assert.match(await page.locator('#foodButtons').innerText(),/ผัดไทย/);
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),'page overflows viewport');
+ assert.deepEqual(await page.evaluate(()=>['caltracker-v1','caltracker-activity-v1','caltracker-energy-v1','caltracker-food-prefs-v1'].map(k=>localStorage.getItem(k))),['production-sentinel','production-activity-sentinel','production-energy-sentinel','production-prefs-sentinel']);
+ assert.ok(await page.evaluate(async()=> (await caches.keys()).some(k=>k.startsWith('caltracker-staging:'))));
  assert.deepEqual(errors,[]);
- console.log('PASS '+(mobile?'mobile emulation':'desktop')+' — search, favorites, frequent, decimals, custom, daily/weekly goals, storage, backups, offline, no JS errors');
+ console.log('PASS '+(mobile?'mobile emulation':'desktop')+' — search, favorites, frequent, decimals, custom, daily/weekly goals, storage, backups, offline, production keys unchanged, no JS errors');
  }finally{await context.close();}
 }
 (async()=>{const browser=await chromium.launch({headless:true});try{await run(browser,false);await run(browser,true);}finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

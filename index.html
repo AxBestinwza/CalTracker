@@ -3,11 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CalTracker</title>
+<title>CalTracker Staging · v0.5.0</title>
+<meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="theme-color" content="#24654f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="CalTracker">
+<meta name="apple-mobile-web-app-title" content="CalTracker Test">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
@@ -54,10 +55,11 @@ button:disabled { opacity:.5; cursor:default; }
 </head>
 <body>
 <main>
-<h1>CalTracker</h1>
+<div role="note" style="padding:12px;margin-bottom:14px;border:2px solid #b78213;border-radius:10px;background:#fff3d4;color:#624500"><strong>STAGING · TEST ONLY</strong><br>v0.5.0 — สำหรับทดลองเท่านั้น ใช้ข้อมูลจำลอง ไม่ใช่เว็บไซต์จริง และไม่เชื่อมข้อมูลกับ Production</div>
+<h1>CalTracker Staging</h1>
 <p class="subtitle">บันทึกแคลอรี่รายวันและรายสัปดาห์ · v0.5.0 · Personal Energy Tracker</p>
 <section id="appPanel" aria-label="การติดตั้งและสถานะออฟไลน์">
-  <div class="row"><strong>CalTracker Mobile</strong><small id="connectionStatus" role="status"></small></div>
+  <div class="row"><strong>CalTracker Staging Mobile</strong><small id="connectionStatus" role="status"></small></div>
   <p class="hint" id="offlineStatus" role="status">กำลังตรวจสอบการรองรับออฟไลน์…</p>
   <button id="installButton" type="button" class="primary" hidden>ติดตั้ง CalTracker</button>
   <details id="installHelp"><summary>วิธีเพิ่มแอปลงหน้าจอมือถือ</summary>
@@ -886,8 +888,8 @@ const activities = {
  active:{name:'ออกกำลังกายหนัก / งานใช้แรงมาก',factor:1.725}
 };
 let activityRecords = {};
-const activityKey = 'caltracker-activity-v1';
-const energyKey = 'caltracker-energy-v1';
+const activityKey = 'caltracker-staging-activity-v1';
+const energyKey = 'caltracker-staging-energy-v1';
 let profile = null, goalSettings = {mode:'auto',value:null}, energyRecords = {};
 const inRange=(n,min,max)=>Number.isFinite(n)&&n>=min&&n<=max;
 const validProfile=p=>p&&Number.isInteger(p.age)&&inRange(p.age,19,78)&&inRange(p.weight,20,350)&&inRange(p.height,100,250)&&['male','female'].includes(p.sex)&&bmr(p)>0;
@@ -907,9 +909,9 @@ function snapshot(date){
  energyRecords[date]={burn,goal:customGoal()??burn};
 }
 
-const storageKey = 'caltracker-v1';
+const storageKey = 'caltracker-staging-v1';
 let selectedFood = null;
-const prefsKey='caltracker-food-prefs-v1';
+const prefsKey='caltracker-staging-food-prefs-v1';
 const emptyPrefs=()=>({custom:[],favorites:[],counts:{}});
 function validatePrefs(p){
  if(!p||typeof p!=='object'||!Array.isArray(p.custom)||!Array.isArray(p.favorites)||!p.counts||typeof p.counts!=='object'||Array.isArray(p.counts))throw Error('invalid food preferences');
@@ -1196,7 +1198,7 @@ $('resetButton').addEventListener('click', () => {
 // สำรองและย้ายข้อมูลข้ามเบราว์เซอร์แบบไฟล์ JSON
 $('exportButton').addEventListener('click',()=>{
     const url=URL.createObjectURL(new Blob([JSON.stringify({version:4,records,activities:activityRecords,profile,goalSettings,energyRecords,foodPrefs:prefs},null,2)],{type:'application/json'}));
-    const a=document.createElement('a');a.href=url;a.download='CalTracker-backup-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$('backupMessage').textContent='สร้างไฟล์สำรองแล้ว';
+    const a=document.createElement('a');a.href=url;a.download='CalTracker-staging-backup-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$('backupMessage').textContent='สร้างไฟล์สำรองแล้ว';
 });
 $('importButton').addEventListener('click',()=>$('importFile').click());
 $('importFile').addEventListener('change',async()=>{

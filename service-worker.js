@@ -1,5 +1,5 @@
 // Cache is scoped to this deployment so other projects on the same host are untouched.
-const PREFIX = 'caltracker:' + self.registration.scope + ':';
+const PREFIX = 'caltracker-staging:' + self.registration.scope + ':';
 const CACHE = PREFIX + 'v0.5.0';
 const urls = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable.png', './apple-touch-icon.png'].map(path => new URL(path, self.registration.scope).href);
 self.addEventListener('install', event => {

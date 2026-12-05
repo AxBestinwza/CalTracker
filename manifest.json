@@ -1,14 +1,14 @@
 {
   "id": "./",
-  "name": "CalTracker – Daily & Weekly",
-  "short_name": "CalTracker",
-  "description": "บันทึกแคลอรี่รายวันและรายสัปดาห์",
+  "name": "CalTracker Staging — Test Only",
+  "short_name": "CalTracker Test",
+  "description": "CalTracker v0.5.0 สำหรับทดสอบ ไม่ใช่ Production",
   "lang": "th",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#f4f6f5",
-  "theme_color": "#24654f",
+  "theme_color": "#8b6415",
   "icons": [
     {
       "src": "./icon-192.png",

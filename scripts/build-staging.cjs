@@ -1,0 +1,10 @@
+const fs=require('node:fs');
+const path=require('node:path');
+const assert=require('node:assert/strict');
+const root=path.resolve(__dirname,'..');
+const ref=process.env.VERCEL_GIT_COMMIT_REF||'';
+assert.ok(!ref||ref.startsWith('staging/'),'Only staging branches may use this build');
+const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+assert.ok(html.includes('STAGING · TEST ONLY')&&html.includes('caltracker-staging-v1'),'Not an isolated staging build');
+const files=['index.html','manifest.json','service-worker.js','icon-192.png','icon-512.png','icon-maskable.png','apple-touch-icon.png','robots.txt'];
+const out=path.join(root,'dist');fs.rmSync(out,{recursive:true,force:true});fs.mkdirSync(out);for(const file of files)fs.copyFileSync(path.join(root,file),path.join(out,file));console.log('Built isolated staging package: '+files.join(', '));
