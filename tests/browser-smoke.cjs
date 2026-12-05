@@ -22,7 +22,7 @@ async function run(browser, mobile){
  });
  try{
  await page.goto(url);
- assert.match(await page.locator('.subtitle').innerText(),/v0\.6\.0/);
+ assert.match(await page.locator('.subtitle').innerText(),/v0\.6\.1/);
  assert.match(await page.locator('h1').innerText(),/Staging/);
  assert.equal(await page.locator('#profileWeight').inputValue(),'80');
  assert.match(await page.locator('#status').innerText(),/ยังไม่ได้บันทึกอาหาร/);
