@@ -96,9 +96,9 @@ test('weekly status uses paired days only and excludes future',()=>{
  const v=JSON.parse(run("JSON.stringify(pairedEnergy([{food:true,total:1800,goal:2000},{food:false,total:0,goal:2000},{food:true,total:500,goal:null},{future:true,food:true,total:1000,goal:2000}]))"));
  assert.deepEqual(v,{intake:1800,goal:2000,count:1});
 });
-test('catalog has unique IDs, all 13 categories, portions and provenance',()=>{
+test('catalog has unique IDs, all 15 categories, portions and provenance',()=>{
  const run=context();const f=JSON.parse(run('JSON.stringify(foods)'));const c=JSON.parse(run('JSON.stringify(categories)'));
- assert.equal(c.length,13);assert.equal(new Set(f.map(x=>x.id)).size,f.length);assert.equal(f.length,104);
+ assert.equal(c.length,15);assert.equal(new Set(f.map(x=>x.id)).size,f.length);assert.equal(f.length,140);
  for(const row of f){assert.ok(c.some(x=>x.id===row.category));assert.ok(Number.isFinite(row.calories)&&row.calories>=0);for(const k of ['unit','weight','method','source'])assert.ok(row[k]);assert.ok(typeof row.estimate==='boolean');assert.match(row.url,/^https:\/\//);}
  for(const cat of c)assert.ok(f.some(x=>x.category===cat.id));
 });
