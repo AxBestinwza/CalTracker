@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.6.0 — Staging
+- Expand to 104 food entries and 13 categories with provenance and serving units.
+- Add five goal presets and optional manual target; preserve historical snapshots and legacy backups.
+- Show categories and frequent foods first; reject newly configured manual targets below 1,200 kcal/day.
+- Goal estimates are illustrative; no guarantee of body-composition outcomes.
+
 ## v0.5.0 — Unreleased
 
 - Add 56 food entries across 11 categories with serving details and sources; estimates explicitly marked.
