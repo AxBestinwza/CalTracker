@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.6.2 — Staging
+- Add 78 Thai food entries, total 218 foods across 15 categories.
+- Keep existing food IDs, goal calculations, and storage keys unchanged.
+- Document serving size, source and assumptions for new estimates.
+
 ## v0.6.1 — Staging
 - Add 19 spicy salads and 17 grilled foods; 140 foods in 15 categories.
 - Document source, serving and assumptions; all new values are estimates.
