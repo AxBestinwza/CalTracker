@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CalTracker Staging · v0.5.1</title>
+<title>CalTracker Staging · v0.6.0</title>
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="theme-color" content="#24654f">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -52,13 +52,14 @@ body { padding-bottom: env(safe-area-inset-bottom, 0px); }
 button:disabled { opacity:.5; cursor:default; }
 .neutral{color:#586762}.bar span.low{background:#976600}.bar span.neutral{background:#84918c}.food-card{display:flex;gap:4px;min-width:0}.food-card>button:first-child{flex:1;min-width:0;overflow-wrap:anywhere}.food-card>button:last-child{flex:none;width:44px;padding:4px;text-align:center}.food-card button[aria-pressed=true]{border-color:#24654f}.food-detail{overflow-wrap:anywhere}#foodButtons{max-height:420px;overflow-y:auto;padding:3px;overscroll-behavior:contain}.progress-label{font-size:14px;font-weight:600;margin:6px 0}.filter-row{margin:8px 0}.filter-row button{flex:1}.source-link{overflow-wrap:anywhere}@media(max-width:400px){.foods{grid-template-columns:1fr}}
 #categoryButtons{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#categoryButtons .category-button{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:76px;padding:8px 4px;font-size:13px;line-height:1.35;overflow-wrap:anywhere} .category-emoji{font-size:25px;margin-bottom:4px} .dashboard-label{font-size:14px;color:#586762;margin-top:12px} #profileDetails{margin:0} #profileDetails>summary{font-weight:650;font-size:17px} .summary-details>summary{font-weight:600;color:#24654f} #quickAdd{display:block;text-align:center;text-decoration:none;padding:12px;border-radius:9px;background:#24654f;color:white;font-weight:650;margin-top:14px} @media(max-width:350px){#categoryButtons{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.goal-pill{display:inline-block;background:#e8f2ed;border-radius:10px;padding:8px 12px;margin:4px 0 10px;font-weight:650;color:#245742} #intentHelp{min-height:1.5em} #foodSection{scroll-margin-top:10px} #categoryButtons .category-button{border-color:#d6e1db} #categoryButtons .category-button[aria-pressed=true]{border-color:#24654f} 
 </style>
 </head>
 <body>
 <main>
-<div role="note" style="padding:12px;margin-bottom:14px;border:2px solid #b78213;border-radius:10px;background:#fff3d4;color:#624500"><strong>STAGING · TEST ONLY</strong><br>v0.5.1 — สำหรับทดลองเท่านั้น ใช้ข้อมูลจำลอง ไม่ใช่เว็บไซต์จริง และไม่เชื่อมข้อมูลกับ Production</div>
+<div role="note" style="padding:12px;margin-bottom:14px;border:2px solid #b78213;border-radius:10px;background:#fff3d4;color:#624500"><strong>STAGING · TEST ONLY</strong><br>v0.6.0 — สำหรับทดลองเท่านั้น ใช้ข้อมูลจำลอง ไม่ใช่เว็บไซต์จริง และไม่เชื่อมข้อมูลกับ Production</div>
 <h1>CalTracker Staging</h1>
-<p class="subtitle">บันทึกแคลอรี่รายวันและรายสัปดาห์ · v0.5.1 · Personal Energy Tracker</p>
+<p class="subtitle">บันทึกแคลอรี่รายวันและรายสัปดาห์ · v0.6.0 · Personal Energy Tracker</p>
 <section id="appPanel" aria-label="การติดตั้งและสถานะออฟไลน์">
   <div class="row"><strong>CalTracker Staging Mobile</strong><small id="connectionStatus" role="status"></small></div>
   <p class="hint" id="offlineStatus" role="status">กำลังตรวจสอบการรองรับออฟไลน์…</p>
@@ -79,21 +80,21 @@ button:disabled { opacity:.5; cursor:default; }
     <div><label for="profileWeight">น้ำหนัก (กก.)</label><input id="profileWeight" type="number" min="20" max="350" step="any" inputmode="decimal"></div>
     <div><label for="profileHeight">ส่วนสูง (ซม.)</label><input id="profileHeight" type="number" min="100" max="250" step="any" inputmode="decimal"></div>
   </div>
-  <label for="goalMode">เป้าหมายการกิน</label>
-  <select id="goalMode"><option value="auto">อัตโนมัติ — เท่ากับพลังงานที่ใช้โดยประมาณ</option><option value="daily">ตั้งเองต่อวัน</option><option value="weekly">ตั้งเองต่อสัปดาห์ (หาร 7 เป็นเป้ารายวัน)</option></select>
+  <label for="goalIntent">เป้าหมายของคุณ</label><select id="goalIntent"><option value="maintain">⚖️ รักษาน้ำหนัก</option><option value="lose">📉 ลดน้ำหนัก</option><option value="gain">📈 เพิ่มน้ำหนัก</option><option value="muscle">💪 เพิ่มกล้ามเนื้อ</option><option value="fatloss">🔥 ลดไขมัน</option></select><p id="intentHelp" class="hint"></p><details class="summary-details" id="manualGoalDetails"><summary>ตั้งค่าแคลอรี่เอง (ไม่บังคับ)</summary><label for="goalMode">วิธีกำหนดเป้าการกิน</label>
+  <select id="goalMode"><option value="auto">อัตโนมัติตามเป้าหมาย</option><option value="daily">ตั้งเองต่อวัน</option><option value="weekly">ตั้งเองต่อสัปดาห์ (หาร 7 เป็นเป้ารายวัน)</option></select>
   <div id="goalPanel" hidden><label for="goalValue" id="goalLabel">เป้าหมาย (kcal)</label><input id="goalValue" type="number" min="1" step="any" inputmode="decimal"></div>
-  <button id="saveProfile" type="button" class="primary">บันทึกการตั้งค่า</button>
+  </details><button id="saveProfile" type="button" class="primary">บันทึกการตั้งค่า</button>
   <p id="profileMessage" class="message" role="status"></p>
   <div class="panel"><small>พลังงานขณะพักโดยประมาณ</small><strong id="bmrDisplay" style="display:block;font-size:24px">—</strong><p id="goalDisplay" class="hint"></p></div>
   <p class="hint">ค่าที่บันทึกในวันอื่นจะไม่เปลี่ยนย้อนหลัง หากต้องการแก้ไขให้เลือกวันนั้นแล้วบันทึกใหม่ โปรไฟล์และเป้าหมายเก็บเฉพาะในเครื่องและรวมในไฟล์สำรอง JSON</p>
-  <details><summary>วิธีคำนวณและข้อจำกัด</summary><p class="hint">BMR = 10 × น้ำหนัก + 6.25 × ส่วนสูง − 5 × อายุ + 5 (ชาย) หรือ −161 (หญิง) จาก <a href="https://pubmed.ncbi.nlm.nih.gov/2305711/">Mifflin et al. (1990)</a> พลังงานทั้งวัน = BMR × ตัวคูณกิจกรรม ตัวคูณ 1.2, 1.375, 1.55, 1.725 เป็นค่าประมาณระดับกิจกรรมทั่วไป ไม่ใช่การวัดพลังงานรายวันจริง ไม่เหมาะสำหรับเด็ก หญิงตั้งครรภ์หรือให้นม หรือใช้แทนคำแนะนำทางการแพทย์ เป้าหมายที่กรอกเองไม่ใช่คำแนะนำให้ลดหรือเพิ่มน้ำหนัก</p></details>
+  <details><summary>วิธีคำนวณและข้อจำกัด</summary><p class="hint">BMR = 10 × น้ำหนัก + 6.25 × ส่วนสูง − 5 × อายุ + 5 (ชาย) หรือ −161 (หญิง) จาก <a href="https://pubmed.ncbi.nlm.nih.gov/2305711/">Mifflin et al. (1990)</a> พลังงานทั้งวัน = BMR × ตัวคูณกิจกรรม ตัวคูณ 1.2, 1.375, 1.55, 1.725 เป็นค่าประมาณระดับกิจกรรมทั่วไป ไม่ใช่การวัดพลังงานรายวันจริง ไม่เหมาะสำหรับเด็ก หญิงตั้งครรภ์หรือให้นม หรือใช้แทนคำแนะนำทางการแพทย์ เป้าหมายอัตโนมัติเป็นค่าตั้งต้นทดลอง: ลดน้ำหนัก/ไขมัน −10%, เพิ่มน้ำหนัก +10%, เพิ่มกล้าม +5% (ปรับไม่เกิน 300 kcal/วัน), รักษาน้ำหนักเท่ากับ TDEE; ไม่แนะนำลดหาก BMI ต่ำกว่า 18.5 และไม่สร้างเป้าอัตโนมัติต่ำกว่า 1,200 kcal/วัน เกณฑ์นี้เป็นตัวกรองของแอป ไม่ได้แปลว่า 1,200 kcal เหมาะกับทุกคน ผู้มีโรคประจำตัวควรปรึกษาผู้เชี่ยวชาญ เป้าหมายที่กรอกเองไม่ใช่คำแนะนำทางการแพทย์</p></details>
 </details>
 </section>
 <section id="dailySection">
   <h2>📊 พลังงานของวันนี้ / วันที่เลือก</h2>
   <label for="day">วันที่บันทึก</label>
   <div class="row"><input id="day" type="date"><button id="todayButton" type="button">วันนี้</button></div>
-  <p id="thaiDay" class="hint"></p>
+  <p id="thaiDay" class="hint"></p><div class="goal-pill" id="dailyIntent">⚖️ รักษาน้ำหนัก</div>
   <label for="activity">วันนี้กิจกรรมมากน้อยแค่ไหน?</label>
   <select id="activity"><option value="">ยังไม่ได้เลือกกิจกรรม</option></select>
   <p id="activityInfo" class="hint"></p><div class="metrics"><div class="metric"><small>ร่างกายใช้ (ประมาณ)</small><strong id="dailyBurn">—</strong></div><div class="metric"><small>เป้าหมายการกิน</small><strong id="dailyGoal">—</strong></div></div><div class="dashboard-label">กินไปแล้ว</div>
@@ -103,14 +104,14 @@ button:disabled { opacity:.5; cursor:default; }
 </section>
 <section id="foodSection">
   <h2>🍽️ บันทึกอาหาร</h2>
-  <label for="foodSearch">ค้นหาชื่ออาหาร</label><input id="foodSearch" type="search" placeholder="เช่น กะเพรา ไก่ ข้าว"><div class="actions filter-row"><button id="allFoods" type="button">ทั้งหมด</button><button id="favoriteFoods" type="button">★ ของโปรด</button><button id="frequentFoods" type="button">กินบ่อย</button><button id="ownFoods" type="button">ส่วนตัว</button></div><div id="categoryButtons" class="foods"></div>
+  <p class="hint" id="catalogHint">เลือกหมวดหมู่หรือค้นหาชื่ออาหารได้เลย</p><label for="foodSearch">ค้นหาชื่ออาหาร</label><input id="foodSearch" type="search" placeholder="เช่น กะเพรา ไก่ ข้าว"><div class="actions filter-row"><button id="allFoods" type="button">ทั้งหมด</button><button id="favoriteFoods" type="button">★ ของโปรด</button><button id="frequentFoods" type="button">กินบ่อย</button><button id="ownFoods" type="button">ส่วนตัว</button></div><div id="categoryButtons" class="foods"></div>
   <div id="categoryPanel" class="panel" hidden>
     <div id="categoryTitle" class="category-label"></div>
     <div id="foodButtons" class="foods"></div>
   </div>
   <p id="selectedFood" class="hint">ยังไม่ได้เลือกอาหาร</p><p id="selectedSource" class="hint source-link"></p>
   <details id="customDetails"><summary>อาหารอื่น ๆ (กรอกแคลอรี่เอง)</summary>
-    <label for="customName">ชื่่ออาหาร</label><input id="customName" placeholder="เช่น อกไก่ทอด" maxlength="100">
+    <label for="customName">ชื่ออาหาร</label><input id="customName" placeholder="เช่น อกไก่ทอด" maxlength="100">
     <label for="customUnit">หน่วย (เช่น ชิ้น / จาน)</label><input id="customUnit" maxlength="40" value="หน่วย"><label for="customWeight">น้ำหนักหรือขนาด (ไม่บังคับ)</label><input id="customWeight" maxlength="80" placeholder="เช่น 100 กรัม"><label for="customCalories">แคลอรี่ต่อหน่วย (kcal)</label><input id="customCalories" type="number" min="0" step="any" placeholder="เช่น 150">
     <button id="customButton" type="button" style="margin-top:8px">บันทึกอาหารของฉันและเลือก</button>
   </details>
@@ -877,10 +878,58 @@ const foods = [
     "url": "https://hed.hss.moph.go.th/wp-content/uploads/2024/05/คู่มือการดูแลสุขภาพตามหลัก-3อ.2ส.-สำหรับแกนนำสุขภาพ.pdf#page=21",
     "estimate": false,
     "note": "ค่าจากสูตรตัวอย่าง"
-  }
+  },
+{"id":"thai-shrimp-gravy","category":"noodle","name":"ราดหน้ากุ้ง","calories":84,"unit":"ขีด (100 กรัม)","weight":"100 กรัม","method":"ผัดเส้นและราดน้ำ","source":"Easy Cooking — ตารางอ้างอิงกรมอนามัย (แหล่งรอง)","url":"https://www.easycookings.com/index.php/knowledge/kcal-table","estimate":true,"note":"ค่าพลังงานอ้างอิง; สูตรและปริมาณจริงอาจต่างกัน"},
+{"id":"thai-chicken-gravy","category":"noodle","name":"ราดหน้าไก่","calories":109,"unit":"ขีด (100 กรัม)","weight":"100 กรัม","method":"ผัดเส้นและราดน้ำ","source":"Easy Cooking — ตารางอ้างอิงกรมอนามัย (แหล่งรอง)","url":"https://www.easycookings.com/index.php/knowledge/kcal-table","estimate":true,"note":"ค่าพลังงานอ้างอิง; สูตรและปริมาณจริงอาจต่างกัน"},
+{"id":"thai-khao-soi","category":"noodle","name":"ข้าวซอยไก่","calories":154,"unit":"ขีด (100 กรัม)","weight":"100 กรัม","method":"แกงกะทิ","source":"Easy Cooking — ตารางอ้างอิงกรมอนามัย (แหล่งรอง)","url":"https://www.easycookings.com/index.php/knowledge/kcal-table","estimate":true,"note":"ค่าพลังงานอ้างอิง; สูตรและปริมาณจริงอาจต่างกัน"},
+{"id":"thai-kanom-jeen","category":"noodle","name":"ขนมจีนน้ำยารวมผัก","calories":85,"unit":"ขีด (100 กรัม)","weight":"100 กรัม","method":"ราดน้ำยา","source":"Easy Cooking — ตารางอ้างอิงกรมอนามัย (แหล่งรอง)","url":"https://www.easycookings.com/index.php/knowledge/kcal-table","estimate":true,"note":"ค่าพลังงานอ้างอิง; สูตรและปริมาณจริงอาจต่างกัน"},
+{"id":"thai-kanom-jeen-pa","category":"noodle","name":"ขนมจีนน้ำยาป่ารวมผัก","calories":65,"unit":"ขีด (100 กรัม)","weight":"100 กรัม","method":"ราดน้ำยา","source":"Easy Cooking — ตารางอ้างอิงกรมอนามัย (แหล่งรอง)","url":"https://www.easycookings.com/index.php/knowledge/kcal-table","estimate":true,"note":"ค่าพลังงานอ้างอิง; สูตรและปริมาณจริงอาจต่างกัน"},
+{"id":"thai-kanom-jeen-nam-ngiao","category":"noodle","name":"ขนมจีนน้ำเงี้ยวรวมผัก","calories":82,"unit":"ขีด (100 กรัม)","weight":"100 กรัม","method":"ราดน้ำแกง","source":"Easy Cooking — ตารางอ้างอิงกรมอนามัย (แหล่งรอง)","url":"https://www.easycookings.com/index.php/knowledge/kcal-table","estimate":true,"note":"ค่าพลังงานอ้างอิง; สูตรและปริมาณจริงอาจต่างกัน"},
+{"id":"thai-kapi-rice","category":"meal","name":"ข้าวคลุกกะปิ","calories":209,"unit":"ขีด (100 กรัม)","weight":"100 กรัม","method":"คลุกและผัด","source":"Easy Cooking — ตารางอ้างอิงกรมอนามัย (แหล่งรอง)","url":"https://www.easycookings.com/index.php/knowledge/kcal-table","estimate":true,"note":"ค่าพลังงานอ้างอิง; สูตรและปริมาณจริงอาจต่างกัน"},
+{"id":"thai-red-pork-rice","category":"meal","name":"ข้าวหมูแดง","calories":169,"unit":"ขีด (100 กรัม)","weight":"100 กรัม","method":"ราดน้ำหมูแดง","source":"Easy Cooking — ตารางอ้างอิงกรมอนามัย (แหล่งรอง)","url":"https://www.easycookings.com/index.php/knowledge/kcal-table","estimate":true,"note":"ค่าพลังงานอ้างอิง; สูตรและปริมาณจริงอาจต่างกัน"},
+{"id":"thai-fish-kidney-curry","category":"side","name":"แกงไตปลา","calories":34,"unit":"ขีด (100 กรัม)","weight":"100 กรัม","method":"แกง","source":"Easy Cooking — ตารางอ้างอิงกรมอนามัย (แหล่งรอง)","url":"https://www.easycookings.com/index.php/knowledge/kcal-table","estimate":true,"note":"ค่าพลังงานอ้างอิง; สูตรและปริมาณจริงอาจต่างกัน"},
+{"id":"thai-sour-fish-curry","category":"side","name":"แกงส้มผักรวมใส่ปลา (ภาคใต้)","calories":50,"unit":"ขีด (100 กรัม)","weight":"100 กรัม","method":"แกง","source":"Easy Cooking — ตารางอ้างอิงกรมอนามัย (แหล่งรอง)","url":"https://www.easycookings.com/index.php/knowledge/kcal-table","estimate":true,"note":"ค่าพลังงานอ้างอิง; สูตรและปริมาณจริงอาจต่างกัน"},
+{"id":"thai-massaman-beef","category":"side","name":"แกงมัสมั่นเนื้อ","calories":252,"unit":"ขีด (100 กรัม)","weight":"100 กรัม","method":"แกงกะทิ","source":"Easy Cooking — ตารางอ้างอิงกรมอนามัย (แหล่งรอง)","url":"https://www.easycookings.com/index.php/knowledge/kcal-table","estimate":true,"note":"ค่าพลังงานอ้างอิง; สูตรและปริมาณจริงอาจต่างกัน"},
+{"id":"thai-green-curry-pork","category":"side","name":"แกงเขียวหวานหมู","calories":93,"unit":"ขีด (100 กรัม)","weight":"100 กรัม","method":"แกงกะทิ","source":"Easy Cooking — ตารางอ้างอิงกรมอนามัย (แหล่งรอง)","url":"https://www.easycookings.com/index.php/knowledge/kcal-table","estimate":true,"note":"ค่าพลังงานอ้างอิง; สูตรและปริมาณจริงอาจต่างกัน"},
+{"id":"thai-bamboo-soup","category":"side","name":"ซุปหน่อไม้","calories":41,"unit":"ขีด (100 กรัม)","weight":"100 กรัม","method":"ปรุงรส","source":"Easy Cooking — ตารางอ้างอิงกรมอนามัย (แหล่งรอง)","url":"https://www.easycookings.com/index.php/knowledge/kcal-table","estimate":true,"note":"ค่าพลังงานอ้างอิง; สูตรและปริมาณจริงอาจต่างกัน"},
+{"id":"thai-som-tam","category":"side","name":"ส้มตำ","calories":28,"unit":"ขีด (100 กรัม)","weight":"100 กรัม","method":"ตำ","source":"Easy Cooking — ตารางอ้างอิงกรมอนามัย (แหล่งรอง)","url":"https://www.easycookings.com/index.php/knowledge/kcal-table","estimate":true,"note":"ค่าพลังงานอ้างอิง; สูตรและปริมาณจริงอาจต่างกัน"},
+{"id":"thai-som-tam-fermented","category":"side","name":"ส้มตำปลาร้า","calories":42,"unit":"ขีด (100 กรัม)","weight":"100 กรัม","method":"ตำ","source":"Easy Cooking — ตารางอ้างอิงกรมอนามัย (แหล่งรอง)","url":"https://www.easycookings.com/index.php/knowledge/kcal-table","estimate":true,"note":"ค่าพลังงานอ้างอิง; สูตรและปริมาณจริงอาจต่างกัน"},
+{"id":"thai-larb-pork","category":"side","name":"ลาบคั่วหมู","calories":182,"unit":"ขีด (100 กรัม)","weight":"100 กรัม","method":"คั่ว","source":"Easy Cooking — ตารางอ้างอิงกรมอนามัย (แหล่งรอง)","url":"https://www.easycookings.com/index.php/knowledge/kcal-table","estimate":true,"note":"ค่าพลังงานอ้างอิง; สูตรและปริมาณจริงอาจต่างกัน"},
+{"id":"thai-fish-hor-mok","category":"side","name":"ห่อหมกปลาช่อนใบยอ","calories":128,"unit":"ขีด (100 กรัม)","weight":"100 กรัม","method":"นึ่ง","source":"Easy Cooking — ตารางอ้างอิงกรมอนามัย (แหล่งรอง)","url":"https://www.easycookings.com/index.php/knowledge/kcal-table","estimate":true,"note":"ค่าพลังงานอ้างอิง; สูตรและปริมาณจริงอาจต่างกัน"},
+{"id":"thai-bamboo-curry","category":"side","name":"แกงหน่อไม้","calories":26,"unit":"ขีด (100 กรัม)","weight":"100 กรัม","method":"แกง","source":"Easy Cooking — ตารางอ้างอิงกรมอนามัย (แหล่งรอง)","url":"https://www.easycookings.com/index.php/knowledge/kcal-table","estimate":true,"note":"ค่าพลังงานอ้างอิง; สูตรและปริมาณจริงอาจต่างกัน"},
+{"id":"thai-crispy-pork-skin","category":"snack","name":"แคบหมูไม่มีมัน","calories":515,"unit":"ขีด (100 กรัม)","weight":"100 กรัม","method":"ทอด","source":"Easy Cooking — ตารางอ้างอิงกรมอนามัย (แหล่งรอง)","url":"https://www.easycookings.com/index.php/knowledge/kcal-table","estimate":true,"note":"ค่าพลังงานอ้างอิง; สูตรและปริมาณจริงอาจต่างกัน"},
+{"id":"thai-porkball-fried","category":"snack","name":"ลูกชิ้นหมูทอด","calories":372,"unit":"ขีด (100 กรัม)","weight":"100 กรัม","method":"ทอด","source":"Easy Cooking — ตารางอ้างอิงกรมอนามัย (แหล่งรอง)","url":"https://www.easycookings.com/index.php/knowledge/kcal-table","estimate":true,"note":"ค่าพลังงานอ้างอิง; สูตรและปริมาณจริงอาจต่างกัน"},
+{"id":"thai-fishball-fried","category":"snack","name":"ลูกชิ้นปลาทอด","calories":277,"unit":"ขีด (100 กรัม)","weight":"100 กรัม","method":"ทอด","source":"Easy Cooking — ตารางอ้างอิงกรมอนามัย (แหล่งรอง)","url":"https://www.easycookings.com/index.php/knowledge/kcal-table","estimate":true,"note":"ค่าพลังงานอ้างอิง; สูตรและปริมาณจริงอาจต่างกัน"},
+{"id":"thai-khanom-chan","category":"snack","name":"ขนมชั้น","calories":276,"unit":"ขีด (100 กรัม)","weight":"100 กรัม","method":"นึ่ง","source":"Easy Cooking — ตารางอ้างอิงกรมอนามัย (แหล่งรอง)","url":"https://www.easycookings.com/index.php/knowledge/kcal-table","estimate":true,"note":"ค่าพลังงานอ้างอิง; สูตรและปริมาณจริงอาจต่างกัน"},
+{"id":"thai-bua-loi","category":"snack","name":"บัวลอยเผือก","calories":152,"unit":"ขีด (100 กรัม)","weight":"100 กรัม","method":"ต้มกับกะทิ","source":"Easy Cooking — ตารางอ้างอิงกรมอนามัย (แหล่งรอง)","url":"https://www.easycookings.com/index.php/knowledge/kcal-table","estimate":true,"note":"ค่าพลังงานอ้างอิง; สูตรและปริมาณจริงอาจต่างกัน"},
+{"id":"thai-lod-chong","category":"snack","name":"ลอดช่องน้ำกะทิ","calories":133,"unit":"ขีด (100 กรัม)","weight":"100 กรัม","method":"พร้อมรับประทาน","source":"Easy Cooking — ตารางอ้างอิงกรมอนามัย (แหล่งรอง)","url":"https://www.easycookings.com/index.php/knowledge/kcal-table","estimate":true,"note":"ค่าพลังงานอ้างอิง; สูตรและปริมาณจริงอาจต่างกัน"},
+{"id":"thai-foi-thong","category":"snack","name":"ฝอยทอง","calories":431,"unit":"ขีด (100 กรัม)","weight":"100 กรัม","method":"เชื่อม","source":"Easy Cooking — ตารางอ้างอิงกรมอนามัย (แหล่งรอง)","url":"https://www.easycookings.com/index.php/knowledge/kcal-table","estimate":true,"note":"ค่าพลังงานอ้างอิง; สูตรและปริมาณจริงอาจต่างกัน"},
+{"id":"thai-sticky-sweet","category":"rice","name":"ข้าวเหนียวมูน","calories":285,"unit":"ขีด (100 กรัม)","weight":"100 กรัม","method":"มูนกะทิ","source":"Easy Cooking — ตารางอ้างอิงกรมอนามัย (แหล่งรอง)","url":"https://www.easycookings.com/index.php/knowledge/kcal-table","estimate":true,"note":"ค่าพลังงานอ้างอิง; สูตรและปริมาณจริงอาจต่างกัน"},
+{"id":"thai-chicken-rice","category":"meal","name":"ข้าวมันไก่","calories":589,"unit":"จาน","weight":"1 จาน (น้ำหนักไม่ระบุ)","method":"ข้าวมันกับไก่ต้ม","source":"กรมอนามัย — ช่วง 558–619 kcal/จาน","url":"https://multimedia.anamai.moph.go.th/news/010265-2/","estimate":true,"note":"ค่ากลางปัดเศษของช่วง 558–619 kcal"},
+{"id":"thai-egg-stew","category":"side","name":"ต้มพะโล้","calories":358,"unit":"ถ้วย","weight":"1 ถ้วย (น้ำหนักไม่ระบุ)","method":"ต้ม","source":"กรมอนามัย — ต้มพะโล้ 1 ถ้วย","url":"https://multimedia.anamai.moph.go.th/news/010265-2/","estimate":true,"note":"ค่าพลังงานอ้างอิง; สูตรและปริมาณจริงอาจต่างกัน"},
+{"id":"veg-broccoli","category":"vegetable","name":"บรอกโคลี (ดิบ)","calories":45,"unit":"ส่วน","weight":"148 กรัม ส่วนกินได้","method":"สด","source":"FDA Raw Vegetables","url":"https://www.fda.gov/food/nutrition-food-labeling-and-critical-foods/nutrition-information-raw-vegetables","estimate":true,"note":"ค่าพลังงานอ้างอิง; สูตรและปริมาณจริงอาจต่างกัน"},
+{"id":"veg-carrot","category":"vegetable","name":"แครอต (ดิบ)","calories":30,"unit":"ส่วน","weight":"78 กรัม ส่วนกินได้","method":"สด","source":"FDA Raw Vegetables","url":"https://www.fda.gov/food/nutrition-food-labeling-and-critical-foods/nutrition-information-raw-vegetables","estimate":true,"note":"ค่าพลังงานอ้างอิง; สูตรและปริมาณจริงอาจต่างกัน"},
+{"id":"veg-cauliflower","category":"vegetable","name":"กะหล่ำดอก (ดิบ)","calories":25,"unit":"ส่วน","weight":"99 กรัม ส่วนกินได้","method":"สด","source":"FDA Raw Vegetables","url":"https://www.fda.gov/food/nutrition-food-labeling-and-critical-foods/nutrition-information-raw-vegetables","estimate":true,"note":"ค่าพลังงานอ้างอิง; สูตรและปริมาณจริงอาจต่างกัน"},
+{"id":"veg-cucumber","category":"vegetable","name":"แตงกวา (ดิบ)","calories":10,"unit":"ส่วน","weight":"99 กรัม ส่วนกินได้","method":"สด","source":"FDA Raw Vegetables","url":"https://www.fda.gov/food/nutrition-food-labeling-and-critical-foods/nutrition-information-raw-vegetables","estimate":true,"note":"ค่าพลังงานอ้างอิง; สูตรและปริมาณจริงอาจต่างกัน"},
+{"id":"veg-cabbage","category":"vegetable","name":"กะหล่ำปลี (ดิบ)","calories":25,"unit":"ส่วน","weight":"84 กรัม ส่วนกินได้","method":"สด","source":"FDA Raw Vegetables","url":"https://www.fda.gov/food/nutrition-food-labeling-and-critical-foods/nutrition-information-raw-vegetables","estimate":true,"note":"ค่าพลังงานอ้างอิง; สูตรและปริมาณจริงอาจต่างกัน"},
+{"id":"veg-bell-pepper","category":"vegetable","name":"พริกหวาน (ดิบ)","calories":25,"unit":"ส่วน","weight":"148 กรัม ส่วนกินได้","method":"สด","source":"FDA Raw Vegetables","url":"https://www.fda.gov/food/nutrition-food-labeling-and-critical-foods/nutrition-information-raw-vegetables","estimate":true,"note":"ค่าพลังงานอ้างอิง; สูตรและปริมาณจริงอาจต่างกัน"},
+{"id":"veg-asparagus","category":"vegetable","name":"หน่อไม้ฝรั่ง (ดิบ)","calories":20,"unit":"ส่วน","weight":"93 กรัม ส่วนกินได้","method":"สด","source":"FDA Raw Vegetables","url":"https://www.fda.gov/food/nutrition-food-labeling-and-critical-foods/nutrition-information-raw-vegetables","estimate":true,"note":"ค่าพลังงานอ้างอิง; สูตรและปริมาณจริงอาจต่างกัน"},
+{"id":"veg-green-bean","category":"vegetable","name":"ถั่วแขก (ดิบ)","calories":20,"unit":"ส่วน","weight":"83 กรัม ส่วนกินได้","method":"สด","source":"FDA Raw Vegetables","url":"https://www.fda.gov/food/nutrition-food-labeling-and-critical-foods/nutrition-information-raw-vegetables","estimate":true,"note":"ค่าพลังงานอ้างอิง; สูตรและปริมาณจริงอาจต่างกัน"},
+{"id":"veg-celery","category":"vegetable","name":"ขึ้นฉ่ายฝรั่ง (ดิบ)","calories":15,"unit":"ส่วน","weight":"110 กรัม ส่วนกินได้","method":"สด","source":"FDA Raw Vegetables","url":"https://www.fda.gov/food/nutrition-food-labeling-and-critical-foods/nutrition-information-raw-vegetables","estimate":true,"note":"ค่าพลังงานอ้างอิง; สูตรและปริมาณจริงอาจต่างกัน"},
+{"id":"sea-tilapia","category":"seafood","name":"ปลานิล สุก","calories":110,"unit":"ส่วน","weight":"84 กรัม ส่วนกินได้","method":"ทำสุกไม่เติมเครื่องปรุง","source":"FDA Cooked Seafood","url":"https://www.fda.gov/food/nutrition-food-labeling-and-critical-foods/nutrition-information-cooked-seafood-purchased-raw","estimate":true,"note":"ค่าพลังงานอ้างอิง; สูตรและปริมาณจริงอาจต่างกัน"},
+{"id":"sea-catfish","category":"seafood","name":"ปลาดุก สุก","calories":130,"unit":"ส่วน","weight":"84 กรัม ส่วนกินได้","method":"ทำสุกไม่เติมเครื่องปรุง","source":"FDA Cooked Seafood","url":"https://www.fda.gov/food/nutrition-food-labeling-and-critical-foods/nutrition-information-cooked-seafood-purchased-raw","estimate":true,"note":"ค่าพลังงานอ้างอิง; สูตรและปริมาณจริงอาจต่างกัน"},
+{"id":"sea-cod","category":"seafood","name":"ปลาค็อด สุก","calories":90,"unit":"ส่วน","weight":"84 กรัม ส่วนกินได้","method":"ทำสุกไม่เติมเครื่องปรุง","source":"FDA Cooked Seafood","url":"https://www.fda.gov/food/nutrition-food-labeling-and-critical-foods/nutrition-information-cooked-seafood-purchased-raw","estimate":true,"note":"ค่าพลังงานอ้างอิง; สูตรและปริมาณจริงอาจต่างกัน"},
+{"id":"sea-tuna","category":"seafood","name":"ปลาทูน่า สุก","calories":130,"unit":"ส่วน","weight":"84 กรัม ส่วนกินได้","method":"ทำสุกไม่เติมเครื่องปรุง","source":"FDA Cooked Seafood","url":"https://www.fda.gov/food/nutrition-food-labeling-and-critical-foods/nutrition-information-cooked-seafood-purchased-raw","estimate":true,"note":"ค่าพลังงานอ้างอิง; สูตรและปริมาณจริงอาจต่างกัน"},
+{"id":"sea-crab","category":"seafood","name":"ปูม้า (ชนิด Blue crab ตาม FDA) สุก","calories":100,"unit":"ส่วน","weight":"84 กรัม ส่วนกินได้","method":"ทำสุกไม่เติมเครื่องปรุง","source":"FDA Cooked Seafood","url":"https://www.fda.gov/food/nutrition-food-labeling-and-critical-foods/nutrition-information-cooked-seafood-purchased-raw","estimate":true,"note":"ค่าพลังงานอ้างอิง; สูตรและปริมาณจริงอาจต่างกัน"},
+{"id":"sea-clam","category":"seafood","name":"หอยกาบ สุก","calories":110,"unit":"ส่วน","weight":"84 กรัม ส่วนกินได้","method":"ทำสุกไม่เติมเครื่องปรุง","source":"FDA Cooked Seafood","url":"https://www.fda.gov/food/nutrition-food-labeling-and-critical-foods/nutrition-information-cooked-seafood-purchased-raw","estimate":true,"note":"ค่าพลังงานอ้างอิง; สูตรและปริมาณจริงอาจต่างกัน"},
+{"id":"sea-scallop","category":"seafood","name":"หอยเชลล์ สุก","calories":140,"unit":"ส่วน","weight":"84 กรัม ส่วนกินได้","method":"ทำสุกไม่เติมเครื่องปรุง","source":"FDA Cooked Seafood","url":"https://www.fda.gov/food/nutrition-food-labeling-and-critical-foods/nutrition-information-cooked-seafood-purchased-raw","estimate":true,"note":"ค่าพลังงานอ้างอิง; สูตรและปริมาณจริงอาจต่างกัน"},
+{"id":"sea-oyster","category":"seafood","name":"หอยนางรม สุก","calories":100,"unit":"ส่วน","weight":"84 กรัม ส่วนกินได้","method":"ทำสุกไม่เติมเครื่องปรุง","source":"FDA Cooked Seafood","url":"https://www.fda.gov/food/nutrition-food-labeling-and-critical-foods/nutrition-information-cooked-seafood-purchased-raw","estimate":true,"note":"ค่าพลังงานอ้างอิง; สูตรและปริมาณจริงอาจต่างกัน"},
+{"id":"fruit-avocado","category":"fruit","name":"อะโวคาโด","calories":50,"unit":"ส่วน","weight":"30 กรัม ส่วนกินได้","method":"สด","source":"FDA Raw Fruits","url":"https://www.fda.gov/food/nutrition-food-labeling-and-critical-foods/raw-fruits-poster-text-version-accessible-version","estimate":true,"note":"ค่าพลังงานอ้างอิง; สูตรและปริมาณจริงอาจต่างกัน"},
+{"id":"fruit-grapefruit","category":"fruit","name":"เกรปฟรุต","calories":60,"unit":"ส่วน","weight":"154 กรัม ส่วนกินได้","method":"สด","source":"FDA Raw Fruits","url":"https://www.fda.gov/food/nutrition-food-labeling-and-critical-foods/raw-fruits-poster-text-version-accessible-version","estimate":true,"note":"ค่าพลังงานอ้างอิง; สูตรและปริมาณจริงอาจต่างกัน"},
+{"id":"fruit-honeydew","category":"fruit","name":"เมลอนฮันนีดิว","calories":50,"unit":"ส่วน","weight":"134 กรัม ส่วนกินได้","method":"สด","source":"FDA Raw Fruits","url":"https://www.fda.gov/food/nutrition-food-labeling-and-critical-foods/raw-fruits-poster-text-version-accessible-version","estimate":true,"note":"ค่าพลังงานอ้างอิง; สูตรและปริมาณจริงอาจต่างกัน"}
 ];
-const categoryEmoji={rice:'🍚',noodle:'🍜',egg:'🍳',chicken:'🍗',meat:'🥩',meal:'🍛',side:'🍲',instant:'🥡',fruit:'🍎',snack:'🍟',drink:'🥤'};
-const categories = [{"id":"rice","name":"ข้าว"},{"id":"noodle","name":"ก๋วยเตี๋ยว"},{"id":"egg","name":"ไข่"},{"id":"chicken","name":"ไก่"},{"id":"meat","name":"เนื้อสัตว์"},{"id":"meal","name":"อาหารจานเดียว"},{"id":"side","name":"กับข้าว"},{"id":"instant","name":"บะหมี่กึ่งสำเร็จรูป"},{"id":"fruit","name":"ผลไม้"},{"id":"snack","name":"ขนมและของทอด"},{"id":"drink","name":"เครื่องดื่ม"}];
+const categoryEmoji={rice:'🍚',noodle:'🍜',egg:'🍳',chicken:'🍗',meat:'🥩',meal:'🍛',side:'🍲',instant:'🥡',fruit:'🍎',snack:'🍟',drink:'🥤',vegetable:'🥦',seafood:'🐟'};
+const categories = [{"id":"rice","name":"ข้าว"},{"id":"noodle","name":"ก๋วยเตี๋ยว"},{"id":"egg","name":"ไข่"},{"id":"chicken","name":"ไก่"},{"id":"meat","name":"เนื้อสัตว์"},{"id":"meal","name":"อาหารจานเดียว"},{"id":"side","name":"กับข้าว"},{"id":"instant","name":"บะหมี่กึ่งสำเร็จรูป"},{"id":"fruit","name":"ผลไม้"},{"id":"snack","name":"ขนมและของทอด"},{"id":"drink","name":"เครื่องดื่ม"},{"id":"vegetable","name":"ผัก"},{"id":"seafood","name":"ปลาและอาหารทะเล"}];
 const activities = {
  sedentary:{name:'🪑 นั่งเป็นส่วนใหญ่',factor:1.2},
  mixed:{name:'🚶 เดินบ้าง / กิจกรรมเบา',factor:1.375},
@@ -895,7 +944,9 @@ let profile = null, goalSettings = {mode:'auto',value:null}, energyRecords = {};
 const inRange=(n,min,max)=>Number.isFinite(n)&&n>=min&&n<=max;
 const validProfile=p=>p&&Number.isInteger(p.age)&&inRange(p.age,19,78)&&inRange(p.weight,20,350)&&inRange(p.height,100,250)&&['male','female'].includes(p.sex)&&bmr(p)>0;
 function bmr(p){return p?10*p.weight+6.25*p.height-5*p.age+(p.sex==='male'?5:-161):null;}
-const validGoal=g=>g&&['auto','daily','weekly'].includes(g.mode)&&(g.mode==='auto'||inRange(g.value,g.mode==='weekly'?7:1,g.mode==='weekly'?70000:10000));
+const intents={maintain:{name:'⚖️ รักษาน้ำหนัก',help:'กินใกล้เคียงพลังงานที่ใช้',rate:0},lose:{name:'📉 ลดน้ำหนัก',help:'ลดพลังงานอย่างค่อยเป็นค่อยไป',rate:-0.10},gain:{name:'📈 เพิ่มน้ำหนัก',help:'เพิ่มพลังงานอย่างค่อยเป็นค่อยไป',rate:0.10},muscle:{name:'💪 เพิ่มกล้ามเนื้อ',help:'เน้นฝึกแรงต้าน โปรตีนเพียงพอ และพลังงานเพิ่มเล็กน้อยตามความเหมาะสม',rate:0.05},fatloss:{name:'🔥 ลดไขมัน',help:'ลดพลังงานเล็กน้อยร่วมกับฝึกแรงต้านและโปรตีนเพียงพอเพื่อรักษากล้ามเนื้อ',rate:-0.10}};
+const intentOf=g=>Object.hasOwn(intents,g?.intent)?g.intent:'maintain';
+const validGoal=g=>g&&(g.intent===undefined||Object.hasOwn(intents,g.intent))&&['auto','daily','weekly'].includes(g.mode)&&(g.mode==='auto'||inRange(g.value,g.mode==='weekly'?7:1,g.mode==='weekly'?70000:10000));
 const validEnergy=e=>e&&typeof e==='object'&&(e.burn===null||inRange(e.burn,1,20000))&&(e.goal===null||inRange(e.goal,1,20000));
 const customGoal=()=>goalSettings.mode==='auto'?null:goalSettings.value/(goalSettings.mode==='weekly'?7:1);
 function estimateTdee(p,key){return validProfile(p)&&Object.hasOwn(activities,key)?Math.round(bmr(p)*activities[key].factor):null;}
@@ -906,9 +957,10 @@ function activityFor(date){
  return calories===null?null:{...a,calories};
 }
 function goalFor(date){return Object.hasOwn(energyRecords,date)?energyRecords[date].goal:(activityFor(date)?.calories??null);}
+function autoTarget(p,burn,intent){if(!validProfile(p)||!Number.isFinite(burn)||!Object.hasOwn(intents,intent))return null;const rate=intents[intent].rate;const bmi=p.weight/(p.height/100)**2;if(rate<0&&bmi<18.5)return null;const delta=Math.sign(rate)*Math.min(300,Math.round(burn*Math.abs(rate)));const target=burn+delta;return target>=1200&&target<=20000?target:null;}
 function snapshot(date){
- const burn=estimateTdee(profile,activityRecords[date]);
- energyRecords[date]={burn,goal:customGoal()??burn,method:'msj-v051'};
+ const burn=estimateTdee(profile,activityRecords[date]);const intent=intentOf(goalSettings);
+ energyRecords[date]={burn,goal:customGoal()??autoTarget(profile,burn,intent),intent,method:'msj-v051'};
 }
 
 const storageKey = 'caltracker-staging-v1';
@@ -983,17 +1035,17 @@ function save() {
 // Profile and energy goals
 function syncProfileInputs(){
  $('profileAge').value=profile?.age??'';$('profileWeight').value=profile?.weight??'';$('profileHeight').value=profile?.height??'';$('profileSex').value=profile?.sex??'';
- $('goalMode').value=goalSettings.mode;$('goalValue').value=goalSettings.value??'';toggleGoal();
+ $('goalIntent').value=intentOf(goalSettings);$('goalMode').value=goalSettings.mode;$('manualGoalDetails').open=goalSettings.mode!=='auto';$('goalValue').value=goalSettings.value??'';toggleGoal();
 }
 function toggleGoal(){
- const mode=$('goalMode').value;$('goalPanel').hidden=mode==='auto';$('goalLabel').textContent=mode==='weekly'?'เป้าหมายต่อสัปดาห์ (kcal)':'เป้าหมายต่อวัน (kcal)';
+ const mode=$('goalMode').value;$('intentHelp').textContent=intents[$('goalIntent').value].help;$('goalPanel').hidden=mode==='auto';$('goalLabel').textContent=mode==='weekly'?'เป้าหมายต่อสัปดาห์ (kcal)':'เป้าหมายต่อวัน (kcal)';
 }
-$('goalMode').addEventListener('change',toggleGoal);
+$('goalMode').addEventListener('change',toggleGoal);$('goalIntent').addEventListener('change',toggleGoal);
 function refreshTodayEnergy(){const d=today();if(Object.hasOwn(activityRecords,d)&&energyRecords[d]?.method!=='msj-v051'){snapshot(d);save();}}
 refreshTodayEnergy();
 function renderProfile(){
  $('bmrDisplay').textContent=profile?format(Math.round(bmr(profile)))+' kcal/วัน':'ยังไม่ได้ตั้งค่า';
- $('goalDisplay').textContent=goalSettings.mode==='auto'?'เป้าหมายอัตโนมัติตามกิจกรรมของวัน':'เป้าหมายตั้งเอง '+format(customGoal())+' kcal/วัน · '+format(customGoal()*7)+' kcal/สัปดาห์';
+ $('goalDisplay').textContent=goalSettings.mode==='auto'?intents[intentOf(goalSettings)].name+' · คำนวณเป้าตามกิจกรรมของวัน':'เป้าหมายตั้งเอง '+format(customGoal())+' kcal/วัน · '+format(customGoal()*7)+' kcal/สัปดาห์';
  $('activityEstimates').replaceChildren();
  for(const [key,a] of Object.entries(activities)){
   const option=[...$('activity').options].find(o=>o.value===key);
@@ -1012,8 +1064,9 @@ $('profileDetails').open=!profile;
 $('saveProfile').addEventListener('click',()=>{
  const p={age:$('profileAge').valueAsNumber,weight:$('profileWeight').valueAsNumber,height:$('profileHeight').valueAsNumber,sex:$('profileSex').value};
  const any=['profileAge','profileWeight','profileHeight','profileSex'].some(k=>$(k).value!=='');
- const mode=$('goalMode').value,g={mode,value:mode==='auto'?null:$('goalValue').valueAsNumber};
+ const mode=$('goalMode').value,g={mode,value:mode==='auto'?null:$('goalValue').valueAsNumber,intent:$('goalIntent').value};
  if((any&&!validProfile(p))||!validGoal(g)){ $('profileMessage').textContent='กรอกข้อมูลให้ครบ: อายุ 19–78 ปี น้ำหนัก 20–350 กก. ส่วนสูง 100–250 ซม. และเพศ หรือเว้นโปรไฟล์ทั้งหมดเพื่อตั้งเป้าการกินเอง';return;}
+ if(mode!=='auto'&&g.value/(mode==='weekly'?7:1)<1200){$('profileMessage').textContent='เป้าหมายต่ำกว่า 1,200 kcal/วัน ระบบไม่รับการตั้งค่าใหม่ระดับนี้ ควรปรึกษาผู้เชี่ยวชาญ';return;}
  profile=any?p:null;goalSettings=g;snapshot(currentDay);save();render();
  $('profileMessage').textContent='บันทึกโปรไฟล์และเป้าหมายสำหรับ '+thaiDate(currentDay)+' แล้ว';
 });
@@ -1023,7 +1076,7 @@ function makeButton(food, onClick) {
     const detail=document.createElement('span'); detail.className='food-detail'; detail.textContent=food.detail || (food.calories+' kcal / '+food.unit); button.append(detail);
     button.addEventListener('click',onClick); return button;
 }
-let foodFilter='all',categoryFilter=null;
+let foodFilter='browse',categoryFilter=null;
 function allCatalog(){return [...foods,...prefs.custom];}
 function visibleFoods(){
  const q=$('foodSearch').value.trim().toLocaleLowerCase('th');
@@ -1031,14 +1084,15 @@ function visibleFoods(){
  if(foodFilter==='favorite')list=list.filter(f=>prefs.favorites.includes(f.id));
  if(foodFilter==='frequent')list=list.filter(f=>(prefs.counts[f.id]||0)>0).sort((a,b)=>(prefs.counts[b.id]||0)-(prefs.counts[a.id]||0));
  if(foodFilter==='custom')list=list.filter(f=>f.category==='custom');
+ if(foodFilter==='browse')list=list.filter(f=>(prefs.counts[f.id]||0)>0).sort((a,b)=>(prefs.counts[b.id]||0)-(prefs.counts[a.id]||0)).slice(0,6);
  return list;
 }
 function renderCatalog(){
- $('categoryPanel').hidden=false;$('foodButtons').replaceChildren();
- $('categoryTitle').textContent='รายการอาหาร ('+visibleFoods().length+')';
+ const list=visibleFoods();$('categoryPanel').hidden=foodFilter==='browse'&&!list.length;$('foodButtons').replaceChildren();
+ $('categoryTitle').textContent=foodFilter==='browse'?'อาหารที่กินบ่อย':'รายการอาหาร ('+list.length+')';
  for(const [id,mode] of [['allFoods','all'],['favoriteFoods','favorite'],['frequentFoods','frequent'],['ownFoods','custom']])$(id).setAttribute('aria-pressed',String(foodFilter===mode&&!categoryFilter));
  [...$('categoryButtons').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(categories[i].id===categoryFilter)));
- for(const f of visibleFoods()){
+ for(const f of list){
   const wrap=document.createElement('div');wrap.className='food-card';
   const button=makeButton({...f,detail:(f.estimate?'≈ ':'')+f.calories+' kcal / '+f.unit+' · '+f.weight},()=>selectFood(f));
   button.setAttribute('aria-pressed',String(selectedFood?.id===f.id));
@@ -1046,12 +1100,12 @@ function renderCatalog(){
   star.addEventListener('click',()=>{const i=prefs.favorites.indexOf(f.id);if(i>=0)prefs.favorites.splice(i,1);else prefs.favorites.push(f.id);savePrefs();renderCatalog();});
   wrap.append(button,star);$('foodButtons').append(wrap);
  }
- if(!visibleFoods().length)$('foodButtons').textContent='ไม่พบอาหาร';
+ if(!list.length)$('foodButtons').textContent='ไม่พบอาหาร';
 }
 function selectCategory(id){foodFilter='all';categoryFilter=id;$('foodSearch').value='';renderCatalog();}
 categories.forEach(c=>{const b=document.createElement('button');b.type='button';b.className='category-button';b.setAttribute('aria-pressed','false');const emoji=document.createElement('span');emoji.className='category-emoji';emoji.setAttribute('aria-hidden','true');emoji.textContent=categoryEmoji[c.id];const label=document.createElement('span');label.textContent=c.name;b.append(emoji,label);b.addEventListener('click',()=>selectCategory(c.id));$('categoryButtons').append(b);});
 for(const [id,mode] of [['allFoods','all'],['favoriteFoods','favorite'],['frequentFoods','frequent'],['ownFoods','custom']])$(id).addEventListener('click',()=>{foodFilter=mode;categoryFilter=null;$('foodSearch').value='';renderCatalog();});
-$('foodSearch').addEventListener('input',()=>{foodFilter='all';categoryFilter=null;renderCatalog();});
+$('foodSearch').addEventListener('input',()=>{foodFilter=$('foodSearch').value.trim()?'all':'browse';categoryFilter=null;renderCatalog();});
 function selectFood(food){
  selectedFood=food;
  $('selectedFood').textContent='เลือก: '+food.name+' · '+(food.estimate?'ค่าประมาณ ':'')+food.calories+' kcal / '+food.unit+' · '+food.weight+' · '+food.method+(food.note?' · '+food.note:'');
@@ -1151,7 +1205,7 @@ function render() {
     $('thaiDay').textContent = thaiDate(currentDay);
     const activity=activityFor(currentDay); $('activity').value=activityRecords[currentDay]||'';
     renderProfile();
-    const goal=goalFor(currentDay);
+    const goal=goalFor(currentDay);const saved=energyRecords[currentDay];$('dailyIntent').textContent=saved?.intent?intents[intentOf(saved)].name:(saved?'เป้าหมายเดิม (ยังไม่ระบุประเภท)':intents[intentOf(goalSettings)].name);if(activity&&goal===null&&goalSettings.mode==='auto')$('dailyIntent').textContent+=' · ยังไม่สร้างเป้าการกินอัตโนมัติ โปรดตรวจข้อมูลหรือปรึกษาผู้เชี่ยวชาญ';
     $('activityInfo').textContent=activity?(energyRecords[currentDay]?.method==='msj-v051'?'ค่าประมาณจากกิจกรรมทั้งวัน (ไม่ต้องบวกแคลออกกำลังกายซ้ำ)':'ค่าเดิมก่อน v0.5.1 อาจคลาดเคลื่อน — บันทึกการตั้งค่าใหม่เพื่อคำนวณ'):!profile?'ตั้งค่าร่างกายก่อนเพื่อคำนวณ TDEE (ไม่ใช้ค่าตายตัว)':'เลือกกิจกรรมเพื่อคำนวณพลังงานที่ใช้';
  $('energyBalanceDetail').textContent=activity&&items.length?'กิน − ใช้: '+signed(total-activity.calories)+' kcal (ยอดอาหารอาจยังไม่ครบ)':'';
     $('dailyBurn').textContent=activity?format(activity.calories)+' kcal':'—';
