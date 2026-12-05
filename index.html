@@ -72,7 +72,7 @@ button:disabled { opacity:.5; cursor:default; }
 <p id="storageNotice" class="warning" role="alert" hidden></p>
 <section>
   <details id="profileDetails"><summary>⚙️ ตั้งค่าร่างกายและเป้าหมาย</summary>
-  <p class="hint">กรอกครั้งแรกหรือเมื่อข้อมูลเปลี่ยน สำหรับผู้ใหญ่อายุ 19–78 ปี คำนวณพลังงานขณะพัก (BMR/REE) ตามสูตร Mifflin–St Jeor</p>
+  <p class="hint">สำหรับผู้ใหญ่อายุ 19–78 ปี คำนวณพลังงานขณะพัก (BMR/REE) ตามสูตร Mifflin–St Jeor</p>
   <div class="metrics">
     <div><label for="profileAge">อายุ (ปี)</label><input id="profileAge" type="number" min="19" max="78" step="1" inputmode="numeric"></div>
     <div><label for="profileSex">เพศที่ใช้ในสูตร</label><select id="profileSex"><option value="">เลือก</option><option value="male">ชาย</option><option value="female">หญิง</option></select></div>
@@ -94,7 +94,7 @@ button:disabled { opacity:.5; cursor:default; }
   <label for="day">วันที่บันทึก</label>
   <div class="row"><input id="day" type="date"><button id="todayButton" type="button">วันนี้</button></div>
   <p id="thaiDay" class="hint"></p>
-  <label for="activity">วันนี้เคลื่อนไหวแค่ไหน?</label>
+  <label for="activity">วันนี้กิจกรรมมากน้อยแค่ไหน?</label>
   <select id="activity"><option value="">ยังไม่ได้เลือกกิจกรรม</option></select>
   <p id="activityInfo" class="hint"></p><div class="metrics"><div class="metric"><small>ร่างกายใช้ (ประมาณ)</small><strong id="dailyBurn">—</strong></div><div class="metric"><small>เป้าหมายการกิน</small><strong id="dailyGoal">—</strong></div></div><div class="dashboard-label">กินไปแล้ว</div>
   <div id="result" class="total" aria-live="polite">0 kcal</div>
@@ -103,14 +103,14 @@ button:disabled { opacity:.5; cursor:default; }
 </section>
 <section id="foodSection">
   <h2>🍽️ บันทึกอาหาร</h2>
-  <label for="foodSearch">ค้นหาชื่ออาหาร</label><input id="foodSearch" type="search" placeholder="เช่น กะเพรา ไก่ ข้าว"><div class="actions filter-row"><button id="allFoods" type="button">ทั้งหมด</button><button id="favoriteFoods" type="button">★ โปรด</button><button id="frequentFoods" type="button">กินบ่อย</button><button id="ownFoods" type="button">ของฉัน</button></div><div id="categoryButtons" class="foods"></div>
+  <label for="foodSearch">ค้นหาชื่ออาหาร</label><input id="foodSearch" type="search" placeholder="เช่น กะเพรา ไก่ ข้าว"><div class="actions filter-row"><button id="allFoods" type="button">ทั้งหมด</button><button id="favoriteFoods" type="button">★ ของโปรด</button><button id="frequentFoods" type="button">กินบ่อย</button><button id="ownFoods" type="button">ส่วนตัว</button></div><div id="categoryButtons" class="foods"></div>
   <div id="categoryPanel" class="panel" hidden>
     <div id="categoryTitle" class="category-label"></div>
     <div id="foodButtons" class="foods"></div>
   </div>
   <p id="selectedFood" class="hint">ยังไม่ได้เลือกอาหาร</p><p id="selectedSource" class="hint source-link"></p>
   <details id="customDetails"><summary>อาหารอื่น ๆ (กรอกแคลอรี่เอง)</summary>
-    <label for="customName">ชื่ออาหาร</label><input id="customName" placeholder="เช่น อกไก่ทอด" maxlength="100">
+    <label for="customName">ชื่่ออาหาร</label><input id="customName" placeholder="เช่น อกไก่ทอด" maxlength="100">
     <label for="customUnit">หน่วย (เช่น ชิ้น / จาน)</label><input id="customUnit" maxlength="40" value="หน่วย"><label for="customWeight">น้ำหนักหรือขนาด (ไม่บังคับ)</label><input id="customWeight" maxlength="80" placeholder="เช่น 100 กรัม"><label for="customCalories">แคลอรี่ต่อหน่วย (kcal)</label><input id="customCalories" type="number" min="0" step="any" placeholder="เช่น 150">
     <button id="customButton" type="button" style="margin-top:8px">บันทึกอาหารของฉันและเลือก</button>
   </details>
