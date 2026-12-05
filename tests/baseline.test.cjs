@@ -1,0 +1,87 @@
+// Dependency-free baseline regression tests. Run: node --test tests/baseline.test.cjs
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const root = path.resolve(__dirname, '..');
+const read = file => fs.readFileSync(path.join(root, file), 'utf8');
+const html = read('index.html');
+const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(m => m[1]);
+const source = scripts[0];
+function context() {
+  const start = source.indexOf('const foods =');
+  const end = source.indexOf('const storageKey =');
+  const dayStart = source.indexOf('function dayTotal(');
+  const dayEnd = source.indexOf('let weekDay=', dayStart);
+  assert.ok(start >= 0 && end > start && dayStart >= 0 && dayEnd > dayStart, 'Update test extraction if app is refactored');
+  const c = vm.createContext({});
+  vm.runInContext(source.slice(start,end) + '\nlet records = {};\n' + source.slice(dayStart,dayEnd), c);
+  return code => vm.runInContext(code, c);
+}
+test('inline scripts and service worker parse', () => {
+  assert.ok(scripts.length > 0);
+  for (const script of scripts) new vm.Script(script);
+  new vm.Script(read('service-worker.js'));
+});
+test('PWA manifest and cached asset files exist; release versions agree', () => {
+  const manifest = JSON.parse(read('manifest.json'));
+  assert.equal(manifest.start_url, './');
+  assert.equal(manifest.scope, './');
+  assert.ok(manifest.icons.length >= 2);
+  for (const icon of manifest.icons) assert.ok(fs.existsSync(path.join(root, icon.src)), icon.src);
+  const sw = read('service-worker.js');
+  const assets = sw.match(/const urls = \[([^\]]+)\]/);
+  assert.ok(assets, 'Cache asset list not found');
+  for (const m of assets[1].matchAll(/'([^']+)'/g)) assert.ok(fs.existsSync(path.join(root,m[1])),m[1]);
+  const version = sw.match(/const CACHE = PREFIX \+ 'v(\d+\.\d+\.\d+)'/);
+  assert.ok(version);
+  assert.ok(read('README.md').includes('v'+version[1]));
+  assert.ok(html.includes('v'+version[1]));
+});
+test('BMR for both formula variants and null profile', () => {
+  const run = context();
+  assert.equal(run("bmr({age:30,weight:80,height:180,sex:'male'})"),1780);
+  assert.equal(run("bmr({age:30,weight:80,height:180,sex:'female'})"),1614);
+  assert.equal(run('bmr(null)'),null);
+});
+test('profile and goal validation reject out-of-range input', () => {
+  const run = context();
+  assert.equal(run("!!validProfile({age:19,weight:80,height:180,sex:'male'})"),true);
+  assert.equal(run("!!validProfile({age:18,weight:80,height:180,sex:'male'})"),false);
+  assert.equal(run("!!validProfile({age:30,weight:NaN,height:180,sex:'male'})"),false);
+  assert.equal(run("!!validGoal({mode:'weekly',value:14000})"),true);
+  assert.equal(run("!!validGoal({mode:'weekly',value:0})"),false);
+});
+test('TDEE activity snapshots and historical stability', () => {
+  const run = context();
+  run("profile={age:30,weight:80,height:180,sex:'male'}; activityRecords['2026-12-01']='sedentary'; snapshot('2026-12-01')");
+  assert.equal(run("activityFor('2026-12-01').calories"),2136);
+  assert.equal(run("goalFor('2026-12-01')"),2136);
+  run("profile.weight=100; activityRecords['2026-12-02']='general'; snapshot('2026-12-02')");
+  assert.equal(run("activityFor('2026-12-01').calories"),2136);
+  assert.equal(run("activityFor('2026-12-02').calories"),3069);
+});
+test('weekly custom goal divides by seven; no activity is not zero burn', () => {
+  const run = context();
+  run("goalSettings={mode:'weekly',value:14000}; snapshot('2026-12-01')");
+  assert.equal(run("goalFor('2026-12-01')"),2000);
+  assert.equal(run("activityFor('2026-12-01')"),null);
+  assert.equal(run("energyRecords['2026-12-01'].burn"),null);
+});
+test('legacy activity records remain readable', () => {
+  const run = context();
+  run("activityRecords['2026-12-01']='sedentary'");
+  assert.equal(run("activityFor('2026-12-01').calories"),2470);
+  assert.equal(run("goalFor('2026-12-01')"),2470);
+});
+test('daily sum, status thresholds and Monday-based week boundaries', () => {
+  const run = context();
+  run("records['2026-12-01']=[{total:80},{total:156}]; goalSettings={mode:'daily',value:2000}; snapshot('2026-12-01')");
+  assert.equal(run("dayTotal('2026-12-01')"),236);
+  assert.equal(run("getStatus(2100,'2026-12-01').color"),'high');
+  assert.equal(run("getStatus(1500,'2026-12-01').color"),'normal');
+  assert.equal(run("getStatus(1499,'2026-12-01').color"),'low');
+  assert.equal(run("weekStart('2026-12-06')"),'2026-11-30');
+  assert.equal(run("dateAdd('2026-12-31',1)"),'2027-01-01');
+});
