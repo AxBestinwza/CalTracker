@@ -2,7 +2,7 @@
   "id": "./",
   "name": "CalTracker – Daily & Weekly",
   "short_name": "CalTracker",
-  "description": "บันทึกแคลอรี่รายวันและรายสัปดาห์",
+  "description": "CalTracker v0.5.1 — บันทึกแคลอรี่รายวันและรายสัปดาห์",
   "lang": "th",
   "start_url": "./",
   "scope": "./",
