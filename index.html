@@ -49,7 +49,7 @@ body { padding-bottom: env(safe-area-inset-bottom, 0px); }
 #appPanel p { margin: 6px 0; }
 #installButton { margin-top: 8px; }
 button:disabled { opacity:.5; cursor:default; }
-.neutral{color:#586762}.bar span.low{background:#976600}.bar span.neutral{background:#84918c}.food-card{display:flex;gap:4px;min-width:0}.food-card>button:first-child{flex:1;min-width:0;overflow-wrap:anywhere}.food-card>button:last-child{flex:none;width:44px;padding:4px;text-align:center}.food-card button[aria-pressed=true]{border-color:#24654f}.food-detail{overflow-wrap:anywhere}.progress-label{font-size:14px;font-weight:600;margin:6px 0}.filter-row{margin:8px 0}.filter-row button{flex:1}.source-link{overflow-wrap:anywhere}@media(max-width:400px){.foods{grid-template-columns:1fr}}
+.neutral{color:#586762}.bar span.low{background:#976600}.bar span.neutral{background:#84918c}.food-card{display:flex;gap:4px;min-width:0}.food-card>button:first-child{flex:1;min-width:0;overflow-wrap:anywhere}.food-card>button:last-child{flex:none;width:44px;padding:4px;text-align:center}.food-card button[aria-pressed=true]{border-color:#24654f}.food-detail{overflow-wrap:anywhere}#foodButtons{max-height:420px;overflow-y:auto;padding:3px;overscroll-behavior:contain}.progress-label{font-size:14px;font-weight:600;margin:6px 0}.filter-row{margin:8px 0}.filter-row button{flex:1}.source-link{overflow-wrap:anywhere}@media(max-width:400px){.foods{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -323,12 +323,12 @@ const foods = [
     "name": "ไข่เจียว",
     "calories": 253,
     "unit": "ฟอง",
-    "weight": "ไข่ประมาณ 50 กรัม + น้ำมัน 4 ช้อนชา",
+    "weight": "60 กรัม (น้ำหนักตัวอย่างที่รายงาน)",
     "method": "ทอด",
     "source": "กรมสนับสนุนบริการสุขภาพ คู่มือ 3อ.2ส. หน้า 17",
     "url": "https://hed.hss.moph.go.th/wp-content/uploads/2024/05/คู่มือการดูแลสุขภาพตามหลัก-3อ.2ส.-สำหรับแกนนำสุขภาพ.pdf#page=21",
     "estimate": true,
-    "note": "น้ำมันจริงอาจต่างกัน"
+    "note": "สูตรใช้น้ำมัน 4 ช้อนชา; ปริมาณจริงอาจต่างกัน"
   },
   {
     "id": "egg-fried",
@@ -752,12 +752,129 @@ const foods = [
     "name": "น้ำเปล่า",
     "calories": 0,
     "unit": "แก้ว",
-    "weight": "250 มล. (ประมาณ 250 กรัม)",
+    "weight": "237 กรัม (ประมาณ 237 มล.)",
     "method": "ไม่เติมน้ำตาล",
-    "source": "น้ำบริสุทธิ์ไม่มีสารให้พลังงาน",
-    "url": "",
+    "source": "USDA Nutritive Value of Foods ตาราง 9 รายการ 51",
+    "url": "https://www.ars.usda.gov/is/np/NutritiveValueofFoods/NutritiveValueofFoods.pdf#page=22",
     "estimate": false,
     "note": ""
+  },
+  {
+    "id": "rice-porridge",
+    "category": "meal",
+    "name": "โจ๊กหมู",
+    "calories": 253,
+    "weight": "415 กรัม",
+    "method": "ต้ม",
+    "unit": "ชาม",
+    "source": "กรมสนับสนุนบริการสุขภาพ คู่มือ 3อ.2ส. หน้า 17",
+    "url": "https://hed.hss.moph.go.th/wp-content/uploads/2024/05/คู่มือการดูแลสุขภาพตามหลัก-3อ.2ส.-สำหรับแกนนำสุขภาพ.pdf#page=21",
+    "estimate": false,
+    "note": "ค่าจากสูตรตัวอย่าง"
+  },
+  {
+    "id": "rice-fried-pork",
+    "category": "meal",
+    "name": "ข้าวผัดหมูใส่ไข่",
+    "calories": 557,
+    "weight": "315 กรัม",
+    "method": "ผัด",
+    "unit": "จาน",
+    "source": "กรมสนับสนุนบริการสุขภาพ คู่มือ 3อ.2ส. หน้า 17",
+    "url": "https://hed.hss.moph.go.th/wp-content/uploads/2024/05/คู่มือการดูแลสุขภาพตามหลัก-3อ.2ส.-สำหรับแกนนำสุขภาพ.pdf#page=21",
+    "estimate": false,
+    "note": "ค่าจากสูตรตัวอย่าง"
+  },
+  {
+    "id": "rice-omelet",
+    "category": "meal",
+    "name": "ข้าวไข่เจียวหมูสับ",
+    "calories": 500,
+    "weight": "380 กรัม",
+    "method": "ทอดราดข้าว",
+    "unit": "จาน",
+    "source": "กรมสนับสนุนบริการสุขภาพ คู่มือ 3อ.2ส. หน้า 17",
+    "url": "https://hed.hss.moph.go.th/wp-content/uploads/2024/05/คู่มือการดูแลสุขภาพตามหลัก-3อ.2ส.-สำหรับแกนนำสุขภาพ.pdf#page=21",
+    "estimate": false,
+    "note": "ค่าจากสูตรตัวอย่าง"
+  },
+  {
+    "id": "rice-mok",
+    "category": "meal",
+    "name": "ข้าวหมกไก่",
+    "calories": 535,
+    "weight": "316 กรัม",
+    "method": "หุงกับไก่และเครื่องเทศ",
+    "unit": "จาน",
+    "source": "กรมสนับสนุนบริการสุขภาพ คู่มือ 3อ.2ส. หน้า 17",
+    "url": "https://hed.hss.moph.go.th/wp-content/uploads/2024/05/คู่มือการดูแลสุขภาพตามหลัก-3อ.2ส.-สำหรับแกนนำสุขภาพ.pdf#page=21",
+    "estimate": false,
+    "note": "ค่าจากสูตรตัวอย่าง"
+  },
+  {
+    "id": "rice-yam",
+    "category": "meal",
+    "name": "ข้าวยำปักษ์ใต้",
+    "calories": 248,
+    "weight": "189 กรัม",
+    "method": "คลุกปรุงรส",
+    "unit": "จาน",
+    "source": "กรมสนับสนุนบริการสุขภาพ คู่มือ 3อ.2ส. หน้า 17",
+    "url": "https://hed.hss.moph.go.th/wp-content/uploads/2024/05/คู่มือการดูแลสุขภาพตามหลัก-3อ.2ส.-สำหรับแกนนำสุขภาพ.pdf#page=21",
+    "estimate": false,
+    "note": "ค่าจากสูตรตัวอย่าง"
+  },
+  {
+    "id": "padthai",
+    "category": "noodle",
+    "name": "ผัดไทยใส่ไข่",
+    "calories": 578,
+    "weight": "244 กรัม",
+    "method": "ผัด",
+    "unit": "จาน",
+    "source": "กรมสนับสนุนบริการสุขภาพ คู่มือ 3อ.2ส. หน้า 17",
+    "url": "https://hed.hss.moph.go.th/wp-content/uploads/2024/05/คู่มือการดูแลสุขภาพตามหลัก-3อ.2ส.-สำหรับแกนนำสุขภาพ.pdf#page=21",
+    "estimate": false,
+    "note": "ค่าจากสูตรตัวอย่าง"
+  },
+  {
+    "id": "padseeew",
+    "category": "noodle",
+    "name": "ผัดซีอิ๊วใส่ไข่",
+    "calories": 679,
+    "weight": "350 กรัม",
+    "method": "ผัด",
+    "unit": "จาน",
+    "source": "กรมสนับสนุนบริการสุขภาพ คู่มือ 3อ.2ส. หน้า 17",
+    "url": "https://hed.hss.moph.go.th/wp-content/uploads/2024/05/คู่มือการดูแลสุขภาพตามหลัก-3อ.2ส.-สำหรับแกนนำสุขภาพ.pdf#page=21",
+    "estimate": false,
+    "note": "ค่าจากสูตรตัวอย่าง"
+  },
+  {
+    "id": "radna",
+    "category": "noodle",
+    "name": "ราดหน้าหมู",
+    "calories": 397,
+    "weight": "354 กรัม",
+    "method": "ผัดเส้นและราดน้ำ",
+    "unit": "จาน",
+    "source": "กรมสนับสนุนบริการสุขภาพ คู่มือ 3อ.2ส. หน้า 17",
+    "url": "https://hed.hss.moph.go.th/wp-content/uploads/2024/05/คู่มือการดูแลสุขภาพตามหลัก-3อ.2ส.-สำหรับแกนนำสุขภาพ.pdf#page=21",
+    "estimate": false,
+    "note": "ค่าจากสูตรตัวอย่าง"
+  },
+  {
+    "id": "rice-pork-leg",
+    "category": "meal",
+    "name": "ข้าวขาหมู",
+    "calories": 438,
+    "weight": "289 กรัม",
+    "method": "ตุ๋นราดข้าว",
+    "unit": "จาน",
+    "source": "กรมสนับสนุนบริการสุขภาพ คู่มือ 3อ.2ส. หน้า 17",
+    "url": "https://hed.hss.moph.go.th/wp-content/uploads/2024/05/คู่มือการดูแลสุขภาพตามหลัก-3อ.2ส.-สำหรับแกนนำสุขภาพ.pdf#page=21",
+    "estimate": false,
+    "note": "ค่าจากสูตรตัวอย่าง"
   }
 ];
 const categories = [{"id":"rice","name":"ข้าว"},{"id":"noodle","name":"ก๋วยเตี๋ยว"},{"id":"egg","name":"ไข่"},{"id":"chicken","name":"ไก่"},{"id":"meat","name":"เนื้อสัตว์"},{"id":"meal","name":"อาหารจานเดียว"},{"id":"side","name":"กับข้าว"},{"id":"instant","name":"บะหมี่กึ่งสำเร็จรูป"},{"id":"fruit","name":"ผลไม้"},{"id":"snack","name":"ขนมและของทอด"},{"id":"drink","name":"เครื่องดื่ม"}];
@@ -1003,7 +1120,7 @@ function renderWeek(){
         if(!future){if(food){intake+=total;days++;} if(activity){burn+=activity.calories;activityDays++;} if(food&&activity){balance+=total-activity.calories;paired++;}}
         const tr=document.createElement('tr');
         const vals=[dayNames[i]+' '+thaiDate(day).slice(0,5),food&&!future?format(total):'—',activity&&!future?format(activity.calories):'—',goal!==null&&!future?format(goal):'—',food&&activity&&!future?signed(total-activity.calories):'—'];
-        vals.forEach((v,j)=>{ const td=document.createElement('td');td.textContent=v;if(j===1&&food&&!future&&goal!==null){const bar=document.createElement('div');bar.className='bar';const fill=document.createElement('span');fill.style.width=Math.min(100,total/goal*100)+'%';const status=energyStatus(total,goal,true);fill.className=status.color;bar.append(fill);td.append(bar);const label=document.createElement('small');label.className=status.color;label.textContent=format(status.percent)+'%';td.append(label);}if(j===4&&food&&activity&&!future&&total>activity.calories)td.className='high';tr.append(td); });
+        vals.forEach((v,j)=>{ const td=document.createElement('td');td.textContent=v;if(j===1&&!future){const dayStatus=energyStatus(total,goal,food);td.className=dayStatus.color;const dayLabel=document.createElement('small');dayLabel.style.display='block';dayLabel.textContent=dayStatus.text;td.append(dayLabel);}if(j===1&&food&&!future&&goal!==null){const bar=document.createElement('div');bar.className='bar';const fill=document.createElement('span');fill.style.width=Math.min(100,total/goal*100)+'%';const status=energyStatus(total,goal,true);fill.className=status.color;bar.append(fill);td.append(bar);const label=document.createElement('small');label.className=status.color;label.textContent=format(status.percent)+'%';td.append(label);}if(j===4&&food&&activity&&!future&&total>activity.calories)td.className='high';tr.append(td); });
         const td=document.createElement('td');const b=document.createElement('button');b.type='button';b.textContent='ดู';b.disabled=future;b.addEventListener('click',()=>changeDay(day));td.append(b);tr.append(td);$('weekRows').append(tr);
     }
     $('weekIntake').textContent=days?format(intake)+' kcal':'—'; $('weekCount').textContent=days+' / 7 วันที่มีอาหาร';
@@ -1011,7 +1128,7 @@ function renderWeek(){
     $('weekGoal').textContent=goalDays?format(goals)+' kcal':'—';$('weekGoalCount').textContent=goalDays+' / 7 วันที่มีเป้าหมาย';
     $('weekGoalDiff').textContent=goalPaired?signed(goalDiff)+' kcal':'—';$('weekGoalDiff').className=goalPaired&&goalDiff>0?'high':'';$('weekGoalPaired').textContent=goalPaired+' / 7 วันที่มีอาหารและเป้าหมาย';
     const cmp=pairedEnergy(comparisonRows), ws=energyStatus(cmp.intake,cmp.goal,cmp.count>0);
-    $('weeklyStatus').textContent=cmp.count?ws.text:'ยังไม่มีวันที่มีทั้งอาหารและเป้าหมาย';$('weeklyStatus').className=ws.color;showProgress('weeklyProgress',ws);
+    $('weeklyStatus').textContent=cmp.count?ws.text+' · '+format(cmp.intake)+' / '+format(cmp.goal)+' kcal ('+cmp.count+' วัน)':'ยังไม่มีวันที่มีทั้งอาหารและเป้าหมาย';$('weeklyStatus').className=ws.color;showProgress('weeklyProgress',ws);
     $('weekGoalDiff').className=ws.color;
     $('weekBalance').textContent=paired?signed(balance)+' kcal':'—';$('weekBalance').className=paired&&balance>0?'high':'';$('weekPaired').textContent=paired+' / 7 วันที่มีข้อมูลทั้งสอง';
 }
