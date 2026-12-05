@@ -69,11 +69,11 @@ test('weekly custom goal divides by seven; no activity is not zero burn', () => 
   assert.equal(run("activityFor('2026-12-01')"),null);
   assert.equal(run("energyRecords['2026-12-01'].burn"),null);
 });
-test('legacy activity records remain readable', () => {
+test('legacy activity without snapshot does not invent TDEE', () => {
   const run = context();
   run("activityRecords['2026-12-01']='sedentary'");
-  assert.equal(run("activityFor('2026-12-01').calories"),2470);
-  assert.equal(run("goalFor('2026-12-01')"),2470);
+  assert.equal(run("activityFor('2026-12-01')"),null);
+  assert.equal(run("goalFor('2026-12-01')"),null);
 });
 test('daily sum, status thresholds and Monday-based week boundaries', () => {
   const run = context();
@@ -96,9 +96,9 @@ test('weekly status uses paired days only and excludes future',()=>{
  const v=JSON.parse(run("JSON.stringify(pairedEnergy([{food:true,total:1800,goal:2000},{food:false,total:0,goal:2000},{food:true,total:500,goal:null},{future:true,food:true,total:1000,goal:2000}]))"));
  assert.deepEqual(v,{intake:1800,goal:2000,count:1});
 });
-test('catalog has unique IDs, all 11 categories, portions and provenance',()=>{
+test('catalog has unique IDs, all 13 categories, portions and provenance',()=>{
  const run=context();const f=JSON.parse(run('JSON.stringify(foods)'));const c=JSON.parse(run('JSON.stringify(categories)'));
- assert.equal(c.length,11);assert.equal(new Set(f.map(x=>x.id)).size,f.length);assert.equal(f.length,56);
+ assert.equal(c.length,13);assert.equal(new Set(f.map(x=>x.id)).size,f.length);assert.equal(f.length,104);
  for(const row of f){assert.ok(c.some(x=>x.id===row.category));assert.ok(Number.isFinite(row.calories)&&row.calories>=0);for(const k of ['unit','weight','method','source'])assert.ok(row[k]);assert.ok(typeof row.estimate==='boolean');assert.match(row.url,/^https:\/\//);}
  for(const cat of c)assert.ok(f.some(x=>x.category===cat.id));
 });
@@ -114,3 +114,5 @@ test('custom preferences validation and legacy backup compatibility',()=>{
  assert.equal(p.custom[0].calories,12.5);assert.equal(p.custom[0].category,'custom');
  assert.ok(source.includes('data.foodPrefs===undefined?null:validatePrefs(data.foodPrefs)'));
 });
+
+test('goal presets, guardrails and legacy compatibility',()=>{const run=context();run("profile={age:30,weight:80,height:180,sex:'male'}");for(const [k,v] of Object.entries({maintain:2500,lose:2250,gain:2750,muscle:2625,fatloss:2250}))assert.equal(run(`autoTarget(profile,2500,'${k}')`),v);assert.equal(run("autoTarget({...profile,weight:50},2000,'lose')"),null);assert.equal(run("autoTarget(profile,1200,'lose')"),null);assert.equal(run("!!validGoal({mode:'auto',value:null})"),true);});
