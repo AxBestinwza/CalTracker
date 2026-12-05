@@ -2,7 +2,7 @@
 
 ## v0.5.0 — Unreleased
 
-- Add 47 food entries across 11 categories with serving details and sources; estimates explicitly marked.
+- Add 56 food entries across 11 categories with serving details and sources; estimates explicitly marked.
 - Add food search, favorites, frequent foods and persistent custom foods; allow decimals and per-entry calorie overrides.
 - Replace fixed 1,500 kcal color threshold with daily goal-relative status and progress; weekly progress uses paired food/goal dates only.
 - Preserve existing localStorage keys, historical totals and profile; add food preferences key and backup schema v4 (older backups supported).
