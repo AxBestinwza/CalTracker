@@ -1,8 +1,8 @@
 # CalTracker
 
-**Personal Energy Tracker — v0.6.1 (Staging)**
+**Personal Energy Tracker — v0.6.2 (Staging)**
 
-[![Version](https://img.shields.io/badge/version-0.6.1-24654f)](https://github.com/AxBestinwza/CalTracker) ![HTML](https://img.shields.io/badge/HTML-5-E34F26) ![CSS](https://img.shields.io/badge/CSS-1572B6) ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E) ![PWA](https://img.shields.io/badge/PWA-5A0FC8)
+[![Version](https://img.shields.io/badge/version-0.6.2-24654f)](https://github.com/AxBestinwza/CalTracker) ![HTML](https://img.shields.io/badge/HTML-5-E34F26) ![CSS](https://img.shields.io/badge/CSS-1572B6) ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E) ![PWA](https://img.shields.io/badge/PWA-5A0FC8)
 
 **[เปิดใช้งาน CalTracker](https://axbestinwza.github.io/CalTracker/)**
 
@@ -13,7 +13,7 @@ CalTracker เป็นเว็บแอปสำหรับบันทึก
 ## ฟังก์ชัน (Features)
 
 - คำนวณและบันทึกแคลอรี่รายวัน พร้อมประวัติย้อนหลัง
-- ฐานข้อมูลอาหาร 140 รายการ 15 หมวด พร้อมหน่วย น้ำหนัก วิธีปรุง แหล่งข้อมูลและป้ายค่าประมาณ
+- ฐานข้อมูลอาหาร 218 รายการ 15 หมวด พร้อมหน่วย น้ำหนัก วิธีปรุง แหล่งข้อมูลและป้ายค่าประมาณ
 - ค้นหาชื่ออาหาร อาหารโปรด อาหารที่บันทึกบ่อย และอาหารของฉัน (บันทึกในเครื่อง)
 - จำนวนทศนิยมและแก้ไขพลังงานต่อหน่วยก่อนบันทึก
 - ตั้งค่าโปรไฟล์: อายุ น้ำหนัก ส่วนสูง และเพศที่ใช้ในสูตร
@@ -144,3 +144,6 @@ Created by **AxBestinwza** · Developed with AI assistance · Learning project
 
 ## v0.6.1 — ยำและปิ้งย่าง
 เพิ่ม 36 เมนู (ยำ 19, ปิ้งย่าง 17) พร้อมหมวด 🥗 ยำ และ 🍢 ปิ้งย่าง รวม 140 รายการ 15 หมวด ใช้ค่าประมาณจากแหล่งรอง Siamhealth, FastFit และ Nutrition Hub; ยำไก่ ยำไก่กรอบ และยำมาม่าไก่กรอบใช้การคำนวณจากส่วนประกอบและสมมติฐานที่ระบุไว้ในแต่ละรายการ ขนาดเสิร์ฟที่ไม่ทราบน้ำหนักระบุว่าไม่ทราบ ไม่เปลี่ยนระบบ TDEE หรือข้อมูลเก่า
+
+## v0.6.2 — Thai Food Expansion
+เพิ่มอาหาร 78 รายการ รวม 218 รายการใน 15 หมวดเดิม ครอบคลุมอาหารตามสั่ง ข้าวแกง อาหารพื้นบ้าน ขนมไทย ผลไม้ และเครื่องดื่ม ใช้ข้อมูลอ้างอิงกรมอนามัย กรมสนับสนุนบริการสุขภาพ และตารางแหล่งรอง รวมถึงสูตรสมมติที่ระบุส่วนประกอบและการคำนวณไว้ ค่าทั้งหมดเป็นค่าประมาณ ไม่เปลี่ยนระบบ TDEE เป้าหมาย หรือ storage keys
