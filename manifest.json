@@ -2,7 +2,7 @@
   "id": "./",
   "name": "CalTracker Staging — Test Only",
   "short_name": "CalTracker Test",
-  "description": "CalTracker v0.6.0 สำหรับทดสอบ ไม่ใช่ Production",
+  "description": "CalTracker v0.6.1 สำหรับทดสอบ ไม่ใช่ Production",
   "lang": "th",
   "start_url": "./",
   "scope": "./",
