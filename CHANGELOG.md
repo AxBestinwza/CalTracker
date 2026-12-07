@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.6.3 — Staging
+- Add 132 Thai everyday recipe estimates; 350 foods across 15 categories.
+- Record assumed ingredient portions and calories, mark new entries as estimates.
+- No changes to energy logic or storage keys; 500-entry target not yet reached.
+
 ## v0.6.2 — Staging
 - Add 78 Thai food entries, total 218 foods across 15 categories.
 - Keep existing food IDs, goal calculations, and storage keys unchanged.
