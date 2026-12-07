@@ -1,8 +1,8 @@
 # CalTracker
 
-**Personal Energy Tracker — v0.6.2 (Staging)**
+**Personal Energy Tracker — v0.6.3 (Staging)**
 
-[![Version](https://img.shields.io/badge/version-0.6.2-24654f)](https://github.com/AxBestinwza/CalTracker) ![HTML](https://img.shields.io/badge/HTML-5-E34F26) ![CSS](https://img.shields.io/badge/CSS-1572B6) ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E) ![PWA](https://img.shields.io/badge/PWA-5A0FC8)
+[![Version](https://img.shields.io/badge/version-0.6.3-24654f)](https://github.com/AxBestinwza/CalTracker) ![HTML](https://img.shields.io/badge/HTML-5-E34F26) ![CSS](https://img.shields.io/badge/CSS-1572B6) ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E) ![PWA](https://img.shields.io/badge/PWA-5A0FC8)
 
 **[เปิดใช้งาน CalTracker](https://axbestinwza.github.io/CalTracker/)**
 
@@ -13,7 +13,7 @@ CalTracker เป็นเว็บแอปสำหรับบันทึก
 ## ฟังก์ชัน (Features)
 
 - คำนวณและบันทึกแคลอรี่รายวัน พร้อมประวัติย้อนหลัง
-- ฐานข้อมูลอาหาร 218 รายการ 15 หมวด พร้อมหน่วย น้ำหนัก วิธีปรุง แหล่งข้อมูลและป้ายค่าประมาณ
+- ฐานข้อมูลอาหาร 350 รายการ 15 หมวด พร้อมหน่วย น้ำหนัก วิธีปรุง แหล่งข้อมูลและป้ายค่าประมาณ
 - ค้นหาชื่ออาหาร อาหารโปรด อาหารที่บันทึกบ่อย และอาหารของฉัน (บันทึกในเครื่อง)
 - จำนวนทศนิยมและแก้ไขพลังงานต่อหน่วยก่อนบันทึก
 - ตั้งค่าโปรไฟล์: อายุ น้ำหนัก ส่วนสูง และเพศที่ใช้ในสูตร
@@ -147,3 +147,6 @@ Created by **AxBestinwza** · Developed with AI assistance · Learning project
 
 ## v0.6.2 — Thai Food Expansion
 เพิ่มอาหาร 78 รายการ รวม 218 รายการใน 15 หมวดเดิม ครอบคลุมอาหารตามสั่ง ข้าวแกง อาหารพื้นบ้าน ขนมไทย ผลไม้ และเครื่องดื่ม ใช้ข้อมูลอ้างอิงกรมอนามัย กรมสนับสนุนบริการสุขภาพ และตารางแหล่งรอง รวมถึงสูตรสมมติที่ระบุส่วนประกอบและการคำนวณไว้ ค่าทั้งหมดเป็นค่าประมาณ ไม่เปลี่ยนระบบ TDEE เป้าหมาย หรือ storage keys
+
+## v0.6.3 — Thai everyday meals
+เพิ่ม 132 รายการ รวม 350 รายการใน 15 หมวดเดิม ส่วนใหญ่เป็นสูตรจำลองอาหารตามสั่งและชนิดเส้น/เนื้อสัตว์ รวมถึงเครื่องดื่มระบุปริมาณน้ำตาล ไม่ใช่ค่าตรวจวัดจริง ทุกเมนูใหม่ระบุส่วนประกอบ พลังงานโดยประมาณ และ ID ของวัตถุดิบที่อ้างจากฐานเดิม ค่าที่สมมติระบุไว้ในหมายเหตุ อ้างอิงหลักอาหารแลกเปลี่ยนศิริราช https://www.siphhospital.com/th/news/article/share/food-exchange-for-diabetes และศูนย์ศรีพัฒน์ https://sriphat.med.cmu.ac.th/th/knowledge-65 คงสูตร TDEE และ storage keys เดิม เป้าหมาย 500 รายการยังไม่ครบ
