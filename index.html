@@ -4703,11 +4703,11 @@ const foods = [
 const categoryEmoji={rice:'🍚',noodle:'🍜',egg:'🍳',chicken:'🍗',meat:'🥩',meal:'🍛',side:'🍲',instant:'🥡',fruit:'🍎',snack:'🍟',drink:'🥤',vegetable:'🥦',seafood:'🐟',yum:'🥗',grill:'🍢'};
 const categories = [{"id":"rice","name":"ข้าว"},{"id":"noodle","name":"ก๋วยเตี๋ยว"},{"id":"egg","name":"ไข่"},{"id":"chicken","name":"ไก่"},{"id":"meat","name":"เนื้อสัตว์"},{"id":"meal","name":"อาหารจานเดียว"},{"id":"side","name":"กับข้าว"},{"id":"instant","name":"บะหมี่กึ่งสำเร็จรูป"},{"id":"fruit","name":"ผลไม้"},{"id":"snack","name":"ขนมและของทอด"},{"id":"drink","name":"เครื่องดื่ม"},{"id":"vegetable","name":"ผัก"},{"id":"seafood","name":"ปลาและอาหารทะเล"},{"id":"yum","name":"ยำ"},{"id":"grill","name":"ปิ้งย่าง"}];
 const activities = {
- sedentary:{name:'🪑 นั่งเป็นส่วนใหญ่',factor:1.2},
- mixed:{name:'🚶 เดินบ้าง / กิจกรรมเบา',factor:1.375},
- general:{name:'🏃 เดินมาก / ออกกำลังกายปานกลาง',factor:1.55},
- moderate:{name:'🏃 เดินมาก / ออกกำลังกายปานกลาง',factor:1.55,alias:true},
- active:{name:'💪 ออกกำลังกายหนัก / งานใช้แรงมาก',factor:1.725}
+ sedentary:{name:'🪑 ออกกำลังกายนิดหน่อย',factor:1.2},
+ mixed:{name:'🚶 ออกกำลังกายเบา 1-3วันต่อสัปดา',factor:1.375},
+ general:{name:'🏃 ออกกำลังกายปานกลาง 3-5 วันต่อสัปดา',factor:1.55},
+ moderate:{name:'🏃 ออกกำลังกายปานกลาง 3-5 วันต่อสัปดา',factor:1.55,alias:true},
+ active:{name:'💪 ออกกำลังกายหนัก 6-7 วันต่่อสัปดา',factor:1.725}
 };
 let activityRecords = {};
 const activityKey = 'caltracker-activity-v1';
