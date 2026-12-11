@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CalTracker · v0.6.3</title>
+<title>CalTracker · v0.6.4</title>
 <meta name="theme-color" content="#24654f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -52,12 +52,14 @@ button:disabled { opacity:.5; cursor:default; }
 .neutral{color:#586762}.bar span.low{background:#976600}.bar span.neutral{background:#84918c}.food-card{display:flex;gap:4px;min-width:0}.food-card>button:first-child{flex:1;min-width:0;overflow-wrap:anywhere}.food-card>button:last-child{flex:none;width:44px;padding:4px;text-align:center}.food-card button[aria-pressed=true]{border-color:#24654f}.food-detail{overflow-wrap:anywhere}#foodButtons{max-height:420px;overflow-y:auto;padding:3px;overscroll-behavior:contain}.progress-label{font-size:14px;font-weight:600;margin:6px 0}.filter-row{margin:8px 0}.filter-row button{flex:1}.source-link{overflow-wrap:anywhere}@media(max-width:400px){.foods{grid-template-columns:1fr}}
 #categoryButtons{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#categoryButtons .category-button{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:76px;padding:8px 4px;font-size:13px;line-height:1.35;overflow-wrap:anywhere} .category-emoji{font-size:25px;margin-bottom:4px} .dashboard-label{font-size:14px;color:#586762;margin-top:12px} #profileDetails{margin:0} #profileDetails>summary{font-weight:650;font-size:17px} .summary-details>summary{font-weight:600;color:#24654f} #quickAdd{display:block;text-align:center;text-decoration:none;padding:12px;border-radius:9px;background:#24654f;color:white;font-weight:650;margin-top:14px} @media(max-width:350px){#categoryButtons{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .goal-pill{display:inline-block;background:#e8f2ed;border-radius:10px;padding:8px 12px;margin:4px 0 10px;font-weight:650;color:#245742} #intentHelp{min-height:1.5em} #foodSection{scroll-margin-top:10px} #categoryButtons .category-button{border-color:#d6e1db} #categoryButtons .category-button[aria-pressed=true]{border-color:#24654f} 
+.goal-card{background:#edf5f0;border:1px solid #b5d4c5;border-radius:12px;padding:14px;margin:12px 0}.goal-heading{font-size:14px;font-weight:650;color:#245742}.goal-card .goal-pill{font-size:21px;background:transparent;display:block;padding:0;margin:4px 0}.nutrition-box{border-left:3px solid #39866a}.nutrition-box ul{padding-left:22px;margin:8px 0}
+.goal-card{padding:18px;background:#edf5f0;border:2px solid #39866a}.goal-heading{font-size:15px}.goal-energy{display:block;font-size:clamp(36px,8vw,52px);line-height:1.15;letter-spacing:-1px;font-weight:800;color:#174f3a;margin:7px 0 12px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.goal-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.goal-card .goal-pill{font-size:14px;margin:0;font-weight:600}.goal-meta button{font-size:13px;padding:7px 10px}.goal-card .hint{margin:8px 0 0}.energy-secondary{grid-template-columns:1fr}.energy-secondary .metric strong{font-size:19px}
 </style>
 </head>
 <body>
 <main>
 <h1>CalTracker</h1>
-<p class="subtitle">บันทึกแคลอรี่รายวันและรายสัปดาห์ · v0.6.3 · Personal Energy Tracker</p>
+<p class="subtitle">บันทึกแคลอรี่รายวันและรายสัปดาห์ · v0.6.4 · Personal Energy Tracker</p>
 <section id="appPanel" aria-label="การติดตั้งและสถานะออฟไลน์">
   <div class="row"><strong>CalTracker Mobile</strong><small id="connectionStatus" role="status"></small></div>
   <p class="hint" id="offlineStatus" role="status">กำลังตรวจสอบการรองรับออฟไลน์…</p>
@@ -85,17 +87,17 @@ button:disabled { opacity:.5; cursor:default; }
   <p id="profileMessage" class="message" role="status"></p>
   <div class="panel"><small>พลังงานขณะพักโดยประมาณ</small><strong id="bmrDisplay" style="display:block;font-size:24px">—</strong><p id="goalDisplay" class="hint"></p></div>
   <p class="hint">ค่าที่บันทึกในวันอื่นจะไม่เปลี่ยนย้อนหลัง หากต้องการแก้ไขให้เลือกวันนั้นแล้วบันทึกใหม่ โปรไฟล์และเป้าหมายเก็บเฉพาะในเครื่องและรวมในไฟล์สำรอง JSON</p>
-  <details><summary>วิธีคำนวณและข้อจำกัด</summary><p class="hint">BMR = 10 × น้ำหนัก + 6.25 × ส่วนสูง − 5 × อายุ + 5 (ชาย) หรือ −161 (หญิง) จาก <a href="https://pubmed.ncbi.nlm.nih.gov/2305711/">Mifflin et al. (1990)</a> พลังงานทั้งวัน = BMR × ตัวคูณกิจกรรม ตัวคูณ 1.2, 1.375, 1.55, 1.725 เป็นค่าประมาณระดับกิจกรรมทั่วไป ไม่ใช่การวัดพลังงานรายวันจริง ไม่เหมาะสำหรับเด็ก หญิงตั้งครรภ์หรือให้นม หรือใช้แทนคำแนะนำทางการแพทย์ เป้าหมายอัตโนมัติเป็นค่าตั้งต้นทดลอง: ลดน้ำหนัก/ไขมัน −10%, เพิ่มน้ำหนัก +10%, เพิ่มกล้าม +5% (ปรับไม่เกิน 300 kcal/วัน), รักษาน้ำหนักเท่ากับ TDEE; ไม่แนะนำลดหาก BMI ต่ำกว่า 18.5 และไม่สร้างเป้าอัตโนมัติต่ำกว่า 1,200 kcal/วัน เกณฑ์นี้เป็นตัวกรองของแอป ไม่ได้แปลว่า 1,200 kcal เหมาะกับทุกคน ผู้มีโรคประจำตัวควรปรึกษาผู้เชี่ยวชาญ เป้าหมายที่กรอกเองไม่ใช่คำแนะนำทางการแพทย์</p></details>
+  <details><summary>วิธีคำนวณและข้อจำกัด</summary><p class="hint">BMR = 10 × น้ำหนัก + 6.25 × ส่วนสูง − 5 × อายุ + 5 (ชาย) หรือ −161 (หญิง) จาก <a href="https://pubmed.ncbi.nlm.nih.gov/2305711/">Mifflin et al. (1990)</a> พลังงานทั้งวัน = BMR × ตัวคูณกิจกรรม ตัวคูณ 1.2, 1.375, 1.55, 1.725 เป็นเกณฑ์ประมาณที่ใช้ในเครื่องคำนวณ TDEE (<a href="https://mifflinstjeor.com/">ตัวอย่างเกณฑ์</a>) ไม่ได้มาจากงานวิจัย Mifflin ปี 1990 โดยตรง จำนวนวันออกกำลังกายเพียงอย่างเดียวไม่สามารถยืนยันพลังงานที่ใช้จริงได้ เกณฑ์ <a href="https://www.fao.org/4/y5686e/y5686e07.htm">FAO/WHO/UNU</a> ใช้ช่วง PAL อีกชุดหนึ่ง ผลลัพธ์เป็นค่าประมาณจากรูปแบบชีวิต ไม่ใช่การวัดพลังงานรายวันจริง ไม่เหมาะสำหรับเด็ก หญิงตั้งครรภ์หรือให้นม หรือใช้แทนคำแนะนำทางการแพทย์ เป้าหมายอัตโนมัติเป็นค่าตั้งต้นทดลอง: ลดน้ำหนัก/ไขมัน −10%, เพิ่มน้ำหนัก +10%, เพิ่มกล้าม +5% (ปรับไม่เกิน 300 kcal/วัน), รักษาน้ำหนักเท่ากับ TDEE; ไม่แนะนำลดหาก BMI ต่ำกว่า 18.5 และไม่สร้างเป้าอัตโนมัติต่ำกว่า 1,200 kcal/วัน เกณฑ์นี้เป็นตัวกรองของแอป ไม่ได้แปลว่า 1,200 kcal เหมาะกับทุกคน ผู้มีโรคประจำตัวควรปรึกษาผู้เชี่ยวชาญ เป้าหมายที่กรอกเองไม่ใช่คำแนะนำทางการแพทย์</p></details>
 </details>
 </section>
 <section id="dailySection">
   <h2>📊 พลังงานของวันนี้ / วันที่เลือก</h2>
   <label for="day">วันที่บันทึก</label>
   <div class="row"><input id="day" type="date"><button id="todayButton" type="button">วันนี้</button></div>
-  <p id="thaiDay" class="hint"></p><div class="goal-pill" id="dailyIntent">⚖️ รักษาน้ำหนัก</div>
-  <label for="activity">วันนี้กิจกรรมมากน้อยแค่ไหน?</label>
+  <p id="thaiDay" class="hint"></p><div class="goal-card"><div class="goal-heading">🎯 เป้าหมายพลังงานต่อวัน</div><strong id="dailyGoal" class="goal-energy" aria-live="polite">—</strong><div class="goal-meta"><div class="goal-pill" id="dailyIntent">⚖️ รักษาน้ำหนัก</div><button id="editGoal" type="button">เปลี่ยนเป้าหมาย</button></div><p id="dailyGoalHelp" class="hint"></p></div>
+  <label for="activity">ระดับกิจกรรมเฉลี่ยตามรูปแบบชีวิตในช่วงนั้น</label><p class="hint">พิจารณารูปแบบชีวิตตลอดสัปดาห์ ทั้งงาน การเดิน ระยะเวลาและความหนักของการออกกำลังกาย ไม่ใช่เฉพาะกิจกรรมวันนี้ จำนวนวันเป็นเพียงตัวอย่าง ไม่ใช่เกณฑ์ตายตัว</p>
   <select id="activity"><option value="">ยังไม่ได้เลือกกิจกรรม</option></select>
-  <p id="activityInfo" class="hint"></p><div class="metrics"><div class="metric"><small>ร่างกายใช้ (ประมาณ)</small><strong id="dailyBurn">—</strong></div><div class="metric"><small>เป้าหมายการกิน</small><strong id="dailyGoal">—</strong></div></div><div class="dashboard-label">กินไปแล้ว</div>
+  <p id="activityInfo" class="hint"></p><div class="metrics energy-secondary"><div class="metric"><small>พลังงานที่คาดว่าใช้ต่อวัน (ประมาณ)</small><strong id="dailyBurn">—</strong></div></div><div class="dashboard-label">พลังงานอาหารที่บันทึก (ประมาณ)</div>
   <div id="result" class="total" aria-live="polite">0 kcal</div>
   <div id="status" aria-live="polite"></div><div id="dailyProgressLabel" class="progress-label"></div><div id="dailyProgress" class="bar" role="progressbar" aria-label="สัดส่วนเป้าหมายรายวัน" aria-valuemin="0" aria-valuemax="100"><span></span></div>
   <p class="hint">สีเปรียบเทียบกับเป้าหมายที่ตั้งไว้เท่านั้น ไม่ใช่การวินิจฉัยสุขภาพหรือคำแนะนำให้กินเพิ่มหรือลด ยอดระหว่างวันอาจยังไม่ครบ</p><a id="quickAdd" href="#foodSection">＋ บันทึกอาหาร</a><details class="summary-details"><summary>รายละเอียดพลังงาน</summary><p id="goalDifference" class="hint"></p><p id="energyBalanceDetail" class="hint"></p></details>
@@ -107,7 +109,7 @@ button:disabled { opacity:.5; cursor:default; }
     <div id="categoryTitle" class="category-label"></div>
     <div id="foodButtons" class="foods"></div>
   </div>
-  <p id="selectedFood" class="hint">ยังไม่ได้เลือกอาหาร</p><p id="selectedSource" class="hint source-link"></p>
+  <p id="selectedFood" class="hint">ยังไม่ได้เลือกอาหาร</p><p id="selectedSource" class="hint source-link"></p><div id="nutritionFeedback" class="panel nutrition-box" hidden><strong>💡 คำแนะนำการปรับมื้ออาหาร</strong><p id="nutritionIntro" class="hint"></p><ul id="nutritionTips"></ul><p id="nutritionGoalTip" class="hint"></p><p class="hint">คำแนะนำทั่วไปตามชนิดอาหาร ไม่ใช่ผลตรวจสารอาหารจริงหรือการรับรองว่าสารอาหารครบถ้วน · <a href="https://multimedia.anamai.moph.go.th/infographics/info1185_nutrition_15/">หลักจาน 2:1:1 และลดหวาน มัน เค็ม (กรมอนามัย)</a></p><details id="sauceCalculator" hidden><summary>ประมาณพลังงานจากน้ำราดที่ลดลง</summary><label for="sauceGrams">น้ำราดที่ลด (กรัม)</label><input id="sauceGrams" type="number" min="0" step="any" inputmode="decimal"><label for="sauceDensity">พลังงานน้ำราด (kcal/100 กรัม)</label><input id="sauceDensity" type="number" min="0" step="any" inputmode="decimal" placeholder="จากฉลากหรือสูตรที่ทราบ"><p id="sauceResult" class="hint" role="status"></p><p class="hint">หากไม่ทราบสูตรหรือปริมาณ จะประเมินไม่ได้อย่างน่าเชื่อถือ ระบบไม่หักจากยอดอาหารอัตโนมัติ เพราะสูตรอ้างอิงทั้งจานอาจต่างจากอาหารจริง</p></details></div>
   <details id="customDetails"><summary>อาหารอื่น ๆ (กรอกแคลอรี่เอง)</summary>
     <label for="customName">ชื่ออาหาร</label><input id="customName" placeholder="เช่น อกไก่ทอด" maxlength="100">
     <label for="customUnit">หน่วย (เช่น ชิ้น / จาน)</label><input id="customUnit" maxlength="40" value="หน่วย"><label for="customWeight">น้ำหนักหรือขนาด (ไม่บังคับ)</label><input id="customWeight" maxlength="80" placeholder="เช่น 100 กรัม"><label for="customCalories">แคลอรี่ต่อหน่วย (kcal)</label><input id="customCalories" type="number" min="0" step="any" placeholder="เช่น 150">
@@ -134,13 +136,13 @@ button:disabled { opacity:.5; cursor:default; }
   <div class="metrics">
     <div class="metric"><small>พลังงานที่บันทึกทั้งหมด</small><strong id="weekIntake">—</strong><small id="weekCount"></small></div>
     <div class="metric"><small>เฉลี่ยต่อวันที่บันทึก</small><strong id="weekAverage">—</strong></div>
-  </div><div id="weeklyStatus" aria-live="polite"></div><div id="weeklyProgressLabel" class="progress-label"></div><div id="weeklyProgress" class="bar" role="progressbar" aria-label="สัดส่วนเป้าหมายรายสัปดาห์" aria-valuemin="0" aria-valuemax="100"><span></span></div><p class="hint">เปรียบเทียบเฉพาะวันที่มีทั้งอาหารและเป้าหมาย สีไม่ใช่การวินิจฉัยสุขภาพ</p><details class="summary-details"><summary>ดูรายละเอียดและตารางรายวัน</summary><div class="metrics"><div class="metric"><small>ร่างกายใช้ (ประมาณ)</small><strong id="weekBurn">—</strong><small id="weekActivityCount"></small></div><div class="metric"><small>กิน − ใช้</small><strong id="weekBalance">—</strong><small id="weekPaired"></small></div><div class="metric"><small>เป้าหมายรวม</small><strong id="weekGoal">—</strong><small id="weekGoalCount"></small></div><div class="metric"><small>ต่างจากเป้าการกิน</small><strong id="weekGoalDiff">—</strong><small id="weekGoalPaired"></small></div></div><div class="scroll"><table class="history weektable"><thead><tr><th>วัน / วันที่</th><th>กิน (kcal)</th><th>ใช้ (kcal)</th><th>เป้ากิน</th><th>ส่วนต่าง กิน−ใช้</th><th>ดู</th></tr></thead><tbody id="weekRows"></tbody></table></div>
+  </div><div id="weeklyStatus" aria-live="polite"></div><div id="weeklyProgressLabel" class="progress-label"></div><div id="weeklyProgress" class="bar" role="progressbar" aria-label="สัดส่วนเป้าหมายรายสัปดาห์" aria-valuemin="0" aria-valuemax="100"><span></span></div><p class="hint">เปรียบเทียบเฉพาะวันที่มีทั้งอาหารและเป้าหมาย สีไม่ใช่การวินิจฉัยสุขภาพ</p><details class="summary-details"><summary>ดูรายละเอียดและตารางรายวัน</summary><div class="metrics"><div class="metric"><small>พลังงานที่คาดว่าใช้</small><strong id="weekBurn">—</strong><small id="weekActivityCount"></small></div><div class="metric"><small>กิน − ใช้</small><strong id="weekBalance">—</strong><small id="weekPaired"></small></div><div class="metric"><small>เป้าหมายรวม</small><strong id="weekGoal">—</strong><small id="weekGoalCount"></small></div><div class="metric"><small>ต่างจากเป้าการกิน</small><strong id="weekGoalDiff">—</strong><small id="weekGoalPaired"></small></div></div><div class="scroll"><table class="history weektable"><thead><tr><th>วัน / วันที่</th><th>กิน (kcal)</th><th>ใช้ (kcal)</th><th>เป้ากิน</th><th>ส่วนต่าง กิน−ใช้</th><th>ดู</th></tr></thead><tbody id="weekRows"></tbody></table></div>
   <p class="hint">สัปดาห์จันทร์–อาทิตย์ · ส่วนต่างรวมเฉพาะวันที่มีทั้งอาหารและกิจกรรม ไม่ถือว่าวันที่ไม่บันทึกอาหารคือกิน 0 · ยอดระหว่างวันอาจยังไม่ครบ · ค่าจากประวัติก่อน v0.5.1 อาจเป็นค่าเดิม เลือกวันและบันทึกการตั้งค่าใหม่หากต้องการแก้ไข</p></details>
   <details><summary>ประมาณการจากโปรไฟล์ปัจจุบัน หากกิจกรรมเหมือนกัน 7 วัน</summary><table class="history"><thead><tr><th>กิจกรรม</th><th>kcal/วัน</th><th>kcal/สัปดาห์</th></tr></thead><tbody id="activityEstimates"></tbody></table><p id="weeklyPlan" class="hint"></p></details>
 </section>
 <section>
   <h2>ประวัติรายวัน</h2>
-  <table class="history"><thead><tr><th>วันที่</th><th>พลังงาน</th><th>เทียบเกณฑ์</th><th>ดู</th></tr></thead><tbody id="history"></tbody></table>
+  <table class="history"><thead><tr><th>วันที่</th><th>พลังงาน</th><th>เทียบเป้าหมาย</th><th>ดู</th></tr></thead><tbody id="history"></tbody></table>
   <p id="emptyHistory" class="hint">ยังไม่มีประวัติ</p>
   <div class="actions"><button id="exportButton" type="button">สำรองข้อมูล JSON</button><button id="importButton" type="button">นำเข้าข้อมูล JSON</button><input id="importFile" type="file" accept=".json,application/json" hidden></div><p id="backupMessage" class="hint" role="status"></p>
   <p class="hint">บันทึกอัตโนมัติในเบราว์เซอร์นี้ ไม่ซิงก์ข้ามเครื่อง และอาจหายหากล้างข้อมูลเว็บไซต์</p>
@@ -4703,11 +4705,11 @@ const foods = [
 const categoryEmoji={rice:'🍚',noodle:'🍜',egg:'🍳',chicken:'🍗',meat:'🥩',meal:'🍛',side:'🍲',instant:'🥡',fruit:'🍎',snack:'🍟',drink:'🥤',vegetable:'🥦',seafood:'🐟',yum:'🥗',grill:'🍢'};
 const categories = [{"id":"rice","name":"ข้าว"},{"id":"noodle","name":"ก๋วยเตี๋ยว"},{"id":"egg","name":"ไข่"},{"id":"chicken","name":"ไก่"},{"id":"meat","name":"เนื้อสัตว์"},{"id":"meal","name":"อาหารจานเดียว"},{"id":"side","name":"กับข้าว"},{"id":"instant","name":"บะหมี่กึ่งสำเร็จรูป"},{"id":"fruit","name":"ผลไม้"},{"id":"snack","name":"ขนมและของทอด"},{"id":"drink","name":"เครื่องดื่ม"},{"id":"vegetable","name":"ผัก"},{"id":"seafood","name":"ปลาและอาหารทะเล"},{"id":"yum","name":"ยำ"},{"id":"grill","name":"ปิ้งย่าง"}];
 const activities = {
- sedentary:{name:'🪑 ออกกำลังกายนิดหน่อย',factor:1.2},
- mixed:{name:'🚶 ออกกำลังกายเบา 1-3วันต่อสัปดา',factor:1.375},
- general:{name:'🏃 ออกกำลังกายปานกลาง 3-5 วันต่อสัปดา',factor:1.55},
- moderate:{name:'🏃 ออกกำลังกายปานกลาง 3-5 วันต่อสัปดา',factor:1.55,alias:true},
- active:{name:'💪 ออกกำลังกายหนัก 6-7 วันต่่อสัปดา',factor:1.725}
+ sedentary:{name:'🪑 กิจกรรมน้อยมาก (×1.2) — นั่งเป็นส่วนใหญ่ แทบไม่ออกกำลังกาย',factor:1.2},
+ mixed:{name:'🚶 กิจกรรมเบา (×1.375) — เช่น ออกกำลังกายเบา 1–3 วัน/สัปดาห์',factor:1.375},
+ general:{name:'🏃 กิจกรรมปานกลาง (×1.55) — เช่น ออกกำลังกายปานกลาง 3–5 วัน/สัปดาห์',factor:1.55},
+ moderate:{name:'🏃 กิจกรรมปานกลาง (×1.55) — เช่น ออกกำลังกายปานกลาง 3–5 วัน/สัปดาห์',factor:1.55,alias:true},
+ active:{name:'💪 กิจกรรมสูง (×1.725) — เช่น ออกกำลังกายหนัก 6–7 วัน/สัปดาห์',factor:1.725}
 };
 let activityRecords = {};
 const activityKey = 'caltracker-activity-v1';
@@ -4817,7 +4819,7 @@ function refreshTodayEnergy(){const d=today();if(Object.hasOwn(activityRecords,d
 refreshTodayEnergy();
 function renderProfile(){
  $('bmrDisplay').textContent=profile?format(Math.round(bmr(profile)))+' kcal/วัน':'ยังไม่ได้ตั้งค่า';
- $('goalDisplay').textContent=goalSettings.mode==='auto'?intents[intentOf(goalSettings)].name+' · คำนวณเป้าตามกิจกรรมของวัน':'เป้าหมายตั้งเอง '+format(customGoal())+' kcal/วัน · '+format(customGoal()*7)+' kcal/สัปดาห์';
+ $('goalDisplay').textContent=goalSettings.mode==='auto'?intents[intentOf(goalSettings)].name+' · คำนวณเป้าจากพลังงานเฉลี่ยที่ประมาณไว้':'เป้าหมายตั้งเอง '+format(customGoal())+' kcal/วัน · '+format(customGoal()*7)+' kcal/สัปดาห์';
  $('activityEstimates').replaceChildren();
  for(const [key,a] of Object.entries(activities)){
   const option=[...$('activity').options].find(o=>o.value===key);
@@ -4825,10 +4827,10 @@ function renderProfile(){
   if(option)option.textContent=a.name;
   if(a.alias)continue;
   const row=document.createElement('tr');
-  for(const value of [a.name+' × '+a.factor,estimate===null?'—':format(estimate),estimate===null?'—':format(estimate*7)]){const cell=document.createElement('td');cell.textContent=value;row.append(cell);}
+  for(const value of [a.name,estimate===null?'—':format(estimate),estimate===null?'—':format(estimate*7)]){const cell=document.createElement('td');cell.textContent=value;row.append(cell);}
   $('activityEstimates').append(row);
  }
- $('weeklyPlan').textContent=customGoal()===null?'กรอกโปรไฟล์เพื่อดูประมาณการ 7 วัน; รายงานจริงรวมตามกิจกรรมที่เลือกในแต่ละวัน':'เป้าหมายที่ตั้งไว้ปัจจุบัน '+format(customGoal()*7)+' kcal/สัปดาห์ (ไม่ใช่พลังงานที่ใช้)';
+ $('weeklyPlan').textContent=customGoal()===null?'กรอกโปรไฟล์เพื่อดูประมาณการ 7 วัน; รายงานรวมค่าประมาณที่บันทึกไว้ของแต่ละวัน':'เป้าหมายที่ตั้งไว้ปัจจุบัน '+format(customGoal()*7)+' kcal/สัปดาห์ (ไม่ใช่พลังงานที่ใช้)';
 }
 for(const [key,a] of Object.entries(activities)){const o=document.createElement('option');o.value=key;o.textContent=a.name;o.hidden=Boolean(a.alias);$('activity').append(o);}
 syncProfileInputs();
@@ -4878,16 +4880,42 @@ function selectCategory(id){foodFilter='all';categoryFilter=id;$('foodSearch').v
 categories.forEach(c=>{const b=document.createElement('button');b.type='button';b.className='category-button';b.setAttribute('aria-pressed','false');const emoji=document.createElement('span');emoji.className='category-emoji';emoji.setAttribute('aria-hidden','true');emoji.textContent=categoryEmoji[c.id];const label=document.createElement('span');label.textContent=c.name;b.append(emoji,label);b.addEventListener('click',()=>selectCategory(c.id));$('categoryButtons').append(b);});
 for(const [id,mode] of [['allFoods','all'],['favoriteFoods','favorite'],['frequentFoods','frequent'],['ownFoods','custom']])$(id).addEventListener('click',()=>{foodFilter=mode;categoryFilter=null;$('foodSearch').value='';renderCatalog();});
 $('foodSearch').addEventListener('input',()=>{foodFilter=$('foodSearch').value.trim()?'all':'browse';categoryFilter=null;renderCatalog();});
+const nutritionAdvice={
+ 'rice-pork-leg':{intro:'ข้าวเป็นแหล่งคาร์โบไฮเดรต ขาหมูเป็นแหล่งโปรตีนและไขมัน น้ำราดอาจมีโซเดียม น้ำตาลและไขมัน ปริมาณขึ้นกับสูตร',tips:['เพิ่มผักสดหรือผักลวกตามหลักจาน 2:1:1','เลือกเนื้อที่ติดมันน้อยตามความเหมาะสม','ขอน้ำราดแยกหรือลดน้ำราดและผักดองเพื่อลดโซเดียม โดยปริมาณที่ลดจริงขึ้นกับสูตร','หากเพิ่มไข่หรือโปรตีนอื่น ให้บันทึกพลังงานเพิ่มด้วย'],sauce:true}
+};
+const categoryAdvice={
+ meal:{intro:'สัดส่วนสารอาหารของอาหารจานเดียวขึ้นกับสูตร',tips:['พิจารณาเพิ่มผักและโปรตีนให้เหมาะกับมื้อ','เลือกปริมาณน้ำราดและเครื่องปรุงตามความเหมาะสม']},
+ noodle:{intro:'ปริมาณเส้น เนื้อ ผัก และน้ำซุปขึ้นกับสูตร',tips:['เพิ่มผักและโปรตีนตามความเหมาะสม','ชิมก่อนปรุง และระวังปริมาณน้ำซุปหรือเครื่องปรุง']},
+ drink:{intro:'พลังงานเครื่องดื่มขึ้นกับขนาดและสูตร',tips:['ตรวจฉลากหรือสูตรจริง','หากต้องการลดน้ำตาล เลือกหวานน้อยหรือไม่หวานตามความชอบ']},
+ snack:{intro:'พลังงานขนมขึ้นกับปริมาณและวิธีทำ',tips:['พิจารณาขนาดที่กินจริง','กินอาหารให้หลากหลายตลอดวัน']}
+};
+function renderNutrition(){
+ const a=selectedFood&&(nutritionAdvice[selectedFood.id]||categoryAdvice[selectedFood.category]);
+ $('nutritionFeedback').hidden=!a;
+ if(!a){$('sauceCalculator').hidden=true;return;}
+ $('nutritionIntro').textContent=a.intro;
+ $('nutritionTips').replaceChildren(...a.tips.map(t=>{const li=document.createElement('li');li.textContent=t;return li;}));
+ const saved=energyRecords[currentDay],intent=saved?.intent?intentOf(saved):(saved?null:intentOf(goalSettings));
+ $('nutritionGoalTip').textContent=intent?'ตามเป้าหมายที่เลือก: '+intents[intent].help:'';
+ $('sauceCalculator').hidden=!a.sauce;
+}
+function updateSauce(){
+ const g=$('sauceGrams').valueAsNumber,d=$('sauceDensity').valueAsNumber,kcal=g*d/100;
+ $('sauceResult').textContent=Number.isFinite(g)&&g>=0&&Number.isFinite(d)&&d>=0&&Number.isFinite(kcal)?'คาดว่าลดได้ประมาณ '+format(kcal)+' kcal จากน้ำราดที่ระบุ':'กรอกข้อมูลทั้งสองช่องเพื่อประมาณพลังงาน';
+}
+$('sauceGrams').addEventListener('input',updateSauce);$('sauceDensity').addEventListener('input',updateSauce);
+$('editGoal').addEventListener('click',()=>{$('profileDetails').open=true;$('profileDetails').scrollIntoView({block:'start'});$('goalIntent').focus({preventScroll:true});});
 function selectFood(food){
  selectedFood=food;
- $('selectedFood').textContent='เลือก: '+food.name+' · '+(food.estimate?'ค่าประมาณ ':'')+food.calories+' kcal / '+food.unit+' · '+food.weight+' · '+food.method+(food.note?' · '+food.note:'');
+ $('selectedFood').textContent='เลือก: '+food.name+' · '+'พลังงานอ้างอิงประมาณ '+food.calories+' kcal / '+food.unit+' · '+food.weight+' · '+food.method+(food.note?' · '+food.note:'');
+ $('sauceGrams').value='';$('sauceDensity').value='';updateSauce();renderNutrition();
  const source=$('selectedSource');source.replaceChildren();source.textContent='ที่มา: ';
  if(food.url){const link=document.createElement('a');link.href=food.url;link.textContent=food.source;link.target='_blank';link.rel='noopener noreferrer';source.append(link);}else source.append(food.source);
  $('unit').textContent='('+food.unit+')';$('message').textContent='';$('portionCalories').value=food.calories;renderCatalog();updatePreview();
 }
 function updatePreview(){
     const amount=$('amount').valueAsNumber, cal=$('portionCalories').valueAsNumber;
-    $('preview').textContent=selectedFood && Number.isFinite(amount) && amount>0 && Number.isFinite(cal) && cal>=0 ? 'รายการนี้: '+format(amount*cal)+' kcal' : '';
+    $('preview').textContent=selectedFood && Number.isFinite(amount) && amount>0 && Number.isFinite(cal) && cal>=0 ? 'พลังงานรายการนี้โดยประมาณ: '+format(amount*cal)+' kcal' : '';
 }
 $('amount').addEventListener('input',updatePreview); $('portionCalories').addEventListener('input',updatePreview);
 $('customButton').addEventListener('click',()=>{
@@ -4978,9 +5006,10 @@ function render() {
     const activity=activityFor(currentDay); $('activity').value=activityRecords[currentDay]||'';
     renderProfile();
     const goal=goalFor(currentDay);const saved=energyRecords[currentDay];$('dailyIntent').textContent=saved?.intent?intents[intentOf(saved)].name:(saved?'เป้าหมายเดิม (ยังไม่ระบุประเภท)':intents[intentOf(goalSettings)].name);if(activity&&goal===null&&goalSettings.mode==='auto')$('dailyIntent').textContent+=' · ยังไม่สร้างเป้าการกินอัตโนมัติ โปรดตรวจข้อมูลหรือปรึกษาผู้เชี่ยวชาญ';
-    $('activityInfo').textContent=activity?(energyRecords[currentDay]?.method==='msj-v051'?'ค่าประมาณจากกิจกรรมทั้งวัน (ไม่ต้องบวกแคลออกกำลังกายซ้ำ)':'ค่าเดิมก่อน v0.5.1 อาจคลาดเคลื่อน — บันทึกการตั้งค่าใหม่เพื่อคำนวณ'):!profile?'ตั้งค่าร่างกายก่อนเพื่อคำนวณ TDEE (ไม่ใช้ค่าตายตัว)':'เลือกกิจกรรมเพื่อคำนวณพลังงานที่ใช้';
+    $('activityInfo').textContent=activity?(energyRecords[currentDay]?.method==='msj-v051'?'ค่าประมาณพลังงานเฉลี่ยต่อวันตามรูปแบบชีวิต ไม่ใช่ค่าที่ตรวจวัดของวันนี้ (ไม่ต้องบวกแคลออกกำลังกายซ้ำ)':'ค่าเดิมก่อน v0.5.1 อาจคลาดเคลื่อน — บันทึกการตั้งค่าใหม่เพื่อคำนวณ'):!profile?'ตั้งค่าร่างกายก่อนเพื่อคำนวณ TDEE (ไม่ใช้ค่าตายตัว)':'เลือกระดับกิจกรรมเฉลี่ยเพื่อประมาณ TDEE';
  $('energyBalanceDetail').textContent=activity&&items.length?'กิน − ใช้: '+signed(total-activity.calories)+' kcal (ยอดอาหารอาจยังไม่ครบ)':'';
-    $('dailyBurn').textContent=activity?format(activity.calories)+' kcal':'—';
+    $('dailyGoalHelp').textContent=saved?.intent?intents[intentOf(saved)].help:(saved?'ข้อมูลเดิมยังไม่ระบุประเภทเป้าหมาย':intents[intentOf(goalSettings)].help);renderNutrition();
+ $('dailyBurn').textContent=activity?format(activity.calories)+' kcal':'—';
     $('dailyGoal').textContent=goal!==null?format(goal)+' kcal':'—';
     $('goalDifference').textContent=goal!==null&&items.length?'ส่วนต่างจากเป้าหมายการกิน: '+signed(total-goal)+' kcal':'';
 
